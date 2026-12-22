@@ -20,6 +20,12 @@ public class EditMeeting
     /// The API expects an array; when this is set it is sent as <c>weeklyWeekDays</c> instead of <see cref="WeeklyWeekDays"/>.
     /// </summary>
     public int[]? WeeklyWeekDaysList { get; set; }
+    /// <summary>Presentation mode: 1 on, 0 off. Left out when null (schedule: on; edit: unchanged). Needs a server with presentation mode support; older servers ignore it.</summary>
+    public int? PresentationMode { get; set; }
+    /// <summary>Share audio: 1 on, 0 off. Left out when null (schedule: on; edit: unchanged).</summary>
+    public int? ShareAudio { get; set; }
+    /// <summary>Share video: 1 on, 0 off. Left out when null (schedule: on; edit: unchanged).</summary>
+    public int? ShareVideo { get; set; }
     public string? MonthlyBy { get; set; }
     public string? MonthlyByDay { get; set; }
     public string? MonthlyByWeekdayIndex { get; set; }
@@ -76,7 +82,7 @@ public class EditMeeting
         }
         public object Prepare()
             {
-                return new
+                return LegacyBody.WithOptional(new
                 {
                     meeting_id = MeetingId,
                     meeting_name = MeetingName,
@@ -110,6 +116,6 @@ public class EditMeeting
                     groups = Groups,
                     hostusers = HostUsers,
                     live_stream_settings = LiveStreamSettings
-                };
+                }, ("presentation_mode", PresentationMode), ("share_audio", ShareAudio), ("share_video", ShareVideo));
             }
     }

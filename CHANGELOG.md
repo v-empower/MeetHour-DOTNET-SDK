@@ -15,6 +15,7 @@
 - `MeetHourWebhooks.VerifySignature`, `ComputeSignature`, `ParseEvent` and `ConstructEvent` (HMAC-SHA256 of the raw body, `X-Signature` header, constant-time comparison).
 - `spec/endpoints.json` and a test that fails when an endpoint has no SDK method.
 - `WeeklyWeekDaysList` (`int[]`) on the 1.0 `ScheduleMeeting` and `EditMeeting` types, sent as the `weeklyWeekDays` array the API expects; it wins over the `int` `WeeklyWeekDays` when set.
+- Optional `presentation_mode`, `share_audio` and `share_video` (1/0) on schedule meeting, edit meeting and edit personal meeting, in the endpoint catalogue and as `PresentationMode`, `ShareAudio` and `ShareVideo` (`int?`, sent only when set) on the 1.0 `ScheduleMeeting` and `EditMeeting` types. Needs a server with presentation mode support; older servers ignore them.
 - xUnit test project with mocked HTTP tests and an opt-in live smoke test.
 - GitHub Actions matrix: .NET 11 and .NET 10 on Linux, .NET 11 on Windows and macOS, .NET Framework 4.7.2 on Windows, and a package check.
 

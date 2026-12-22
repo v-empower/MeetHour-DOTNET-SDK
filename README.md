@@ -104,6 +104,32 @@ foreach (var c in list.GetProperty("contacts").EnumerateArray())
     Console.WriteLine(c.GetProperty("email").GetString());
 ```
 
+### Presentation mode, share audio, share video
+
+`ScheduleMeetingAsync`, `EditMeetingAsync` and `EditPersonalMeetingAsync` accept three optional switches, each `1` (on) or `0` (off):
+
+| Field | Meaning |
+|---|---|
+| `presentation_mode` | Presentation mode in the meeting |
+| `share_audio` | Participants can share audio |
+| `share_video` | Participants can share video |
+
+Leave a field out to use the default: on when scheduling, unchanged when editing. They can also be sent as `meeting_settings` keys (`PRESENTATION_MODE`, `SHARE_AUDIO`, `SHARE_VIDEO`) or as `options[]` entries; leaving a key out of `options[]` does not turn it off. `ViewMeetingAsync` and `PersonalRoomAsync` return them under `meeting.settings`, and `GetAvailableFeaturesAsync` lists them.
+
+```csharp
+await client.Meetings.EditMeetingAsync(new
+{
+    meeting_id = meetingId,
+    meeting_date = "24-12-2026", meeting_time = "10:30", meeting_meridiem = "AM",
+    duration_hr = 1, duration_min = 0, timezone = "Asia/Kolkata",
+    share_video = 0,          // turn video sharing off, leave the others as they are
+});
+```
+
+The 1.0 `ScheduleMeeting` and `EditMeeting` types have matching `PresentationMode`, `ShareAudio` and `ShareVideo` properties (`int?`, sent only when set).
+
+These fields need a Meet Hour server with presentation mode support; an older server ignores them.
+
 ## Client options
 
 | Option | Default | Notes |
