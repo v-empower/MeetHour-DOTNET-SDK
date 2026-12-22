@@ -30,6 +30,13 @@
 ### Fixed
 - `meethour.webhook.WebhookHandler` rejected every valid event as "Event type missing" because `event_type` was read as a string from a `JsonElement`.
 
+### Native AOT, trimming and file-based apps
+- Request bodies given as `IDictionary<string, object?>`, `JsonObject`/`JsonNode`, `JsonElement`, JSON text or 1.0 `Prepare()` output are converted without reflection, so the client works when reflection-based JSON serialization is disabled (Native AOT, trimming, `dotnet run app.cs`). Other objects use reflection only when it is enabled; otherwise a `NotSupportedException` says to pass a dictionary or `JsonNode`.
+- Source-generated `JsonSerializerContext` for the SDK's own serialization (the 1.0 `WebhookHandler` now uses it).
+- `net10.0` and `net11.0` builds are `IsAotCompatible` and `IsTrimmable` with no trim/AOT warnings; the obsolete `MHApiService` is annotated `[RequiresUnreferencedCode]` / `[RequiresDynamicCode]`.
+- The 1.0 `Type` classes' `Prepare()` return a `Dictionary<string, object?>` (same JSON as before) built without runtime reflection over unknown types.
+- `samples/AotSmoke` and `samples/FileBasedApp`, run in CI with JIT, Native AOT and as a file-based app.
+
 ### Fixed (found while building the examples)
 - `GetTimezonesAsync` and `GetCountriesAsync` send the access token; the API answers 401 without it.
 - `LoginAsync` and `RefreshTokenAsync` throw `MeetHourApiException` when the response has no `access_token`. Wrong credentials come back as HTTP 200 with `"error": "invalid_grant"`; the exception keeps that status, takes its message from `error_description`, `message` or `error`, and the client's tokens are left unchanged.

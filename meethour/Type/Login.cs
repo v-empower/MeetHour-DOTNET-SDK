@@ -17,13 +17,13 @@ public class Login
         }
         public object Prepare()
         {
-            return new
+            return LegacyBody.WithOptional(new
             {
                 client_id = ClientId,
                 client_secret = ClientSecret,
                 grant_type = GrantType,
                 password = Password,
                 username = Username
-            };
+            });
         }
     }

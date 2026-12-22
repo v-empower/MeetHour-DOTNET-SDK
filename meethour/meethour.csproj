@@ -19,6 +19,12 @@
     <NoWarn>$(NoWarn);CS1591;CS0618;CS8618;CS8625;CS8603;CS8600;CS8602;CS8604;CS8632</NoWarn>
   </PropertyGroup>
 
+  <!-- Native AOT / trimming: the net10.0 and net11.0 builds are analyzed and marked compatible. -->
+  <PropertyGroup Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net10.0'))">
+    <IsAotCompatible>true</IsAotCompatible>
+    <IsTrimmable>true</IsTrimmable>
+  </PropertyGroup>
+
   <ItemGroup>
     <!-- The 1.0 sample program is documentation, not part of the library. -->
     <Compile Remove="Test\**" />

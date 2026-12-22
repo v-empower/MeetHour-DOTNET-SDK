@@ -39,8 +39,6 @@ namespace MeetHour
         /// <summary>SDK version, sent in the User-Agent header.</summary>
         public const string SdkVersion = "1.1.0";
 
-        private static readonly JsonSerializerOptions SerializerOptions = new JsonSerializerOptions();
-
         private readonly HttpClient _http;
         private readonly bool _ownsHttpClient;
         private readonly MeetHourClientOptions _options;
@@ -266,24 +264,7 @@ namespace MeetHour
             if (missing != null) throw new MeetHourValidationException(endpoint.Name, missing);
         }
 
-        internal static JsonObject ToJsonObject(object? body)
-        {
-            switch (body)
-            {
-                case null:
-                    return new JsonObject();
-                case JsonObject obj:
-                    return (JsonObject)JsonNode.Parse(obj.ToJsonString())!;
-                case JsonElement el when el.ValueKind == JsonValueKind.Object:
-                    return JsonNode.Parse(el.GetRawText())!.AsObject();
-                case string s:
-                    var parsed = JsonNode.Parse(s);
-                    return parsed as JsonObject ?? throw new ArgumentException("Request body must be a JSON object.", nameof(body));
-            }
-
-            var node = JsonSerializer.SerializeToNode(body, body.GetType(), SerializerOptions);
-            return node as JsonObject ?? throw new ArgumentException("Request body must serialize to a JSON object.", nameof(body));
-        }
+        internal static JsonObject ToJsonObject(object? body) => JsonBody.ToJsonObject(body);
 
         private async Task<(int Status, string Text)> SendHttpAsync(EndpointDefinition endpoint, JsonObject payload, string? token, CancellationToken cancellationToken)
         {

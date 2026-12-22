@@ -18,13 +18,13 @@ public class RefreshToken
     }
     public object Prepare()
     {
-        return new
+        return LegacyBody.WithOptional(new
         {
             grant_type = GrantType,
             client_id = ClientId,
             client_secret = ClientSecret,
             refresh_token = Refreshtoken
-        };
+        });
     }
 
 }

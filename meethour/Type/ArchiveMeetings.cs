@@ -9,10 +9,10 @@ public class ArchiveMeetings
     }
     public object Prepare()
     {
-        return new
+        return LegacyBody.WithOptional(new
         {
             id = Id
-        };
+        });
     }
 
 }

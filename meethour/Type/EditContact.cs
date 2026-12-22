@@ -23,7 +23,7 @@ public class EditContact
     }
     public object Prepare()
     {
-        return new
+        return LegacyBody.WithOptional(new
         {
             contact_id = ContactId,
             country_code = CountryCode,
@@ -33,6 +33,6 @@ public class EditContact
             isshowportal = IsShowPortal,
             phone = Phone,
             image = Image
-        };
+        });
     }
 }

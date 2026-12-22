@@ -89,7 +89,7 @@ Each method takes `object? body` and a `CancellationToken`. The body can be:
 - an anonymous object: `new { meeting_id = "abc" }`
 - a dictionary: `new Dictionary<string, object?> { ["meeting_id"] = "abc" }`
 - a `JsonObject` / `JsonElement`
-- your own record or class (use `[JsonPropertyName("meeting_id")]` for snake_case names)
+- your own record or class (use `[JsonPropertyName("meeting_id")]` for snake_case names; needs reflection-based serialization, see [Native AOT](#native-aot-trimming-and-file-based-apps))
 - the `Prepare()` output of the 1.0 `Type` classes, e.g. `new ViewMeeting("abc").Prepare()`
 
 Required fields are checked before anything is sent; a missing or `null` one throws `MeetHourValidationException` listing them. Keys the SDK does not know about are sent as given, so new API fields work without an SDK update.
@@ -129,6 +129,36 @@ await client.Meetings.EditMeetingAsync(new
 The 1.0 `ScheduleMeeting` and `EditMeeting` types have matching `PresentationMode`, `ShareAudio` and `ShareVideo` properties (`int?`, sent only when set).
 
 These fields need a Meet Hour server with presentation mode support; an older server ignores them.
+
+### Native AOT, trimming and file-based apps
+
+The `net10.0` and `net11.0` builds are marked `IsAotCompatible` and `IsTrimmable`, and the SDK does not use reflection-based JSON serialization for its own work. That matters for Native AOT, trimmed apps and .NET file-based apps (`dotnet run app.cs`, which default to `PublishAot=true`), where reflection-based serialization is switched off.
+
+In those apps, pass request bodies as one of these, which are converted without reflection:
+
+- `IDictionary<string, object?>` (values can be strings, numbers, booleans, `DateTime`, `Guid`, enums, arrays, lists, nested dictionaries, `JsonNode` or `null`)
+- `JsonObject` / `JsonNode`
+- `JsonElement`
+- JSON text (`string`)
+- the `Prepare()` output of the 1.0 `Type` classes
+
+```csharp
+await client.Meetings.ScheduleMeetingAsync(new Dictionary<string, object?>
+{
+    ["meeting_name"] = "Weekly sync",
+    ["passcode"] = "123456",
+    ["meeting_date"] = "24-12-2026",
+    ["meeting_time"] = "10:30",
+    ["meeting_meridiem"] = "AM",
+    ["duration_hr"] = 1,
+    ["duration_min"] = 0,
+    ["timezone"] = "Asia/Kolkata",
+});
+```
+
+Anonymous objects, records and classes still work wherever reflection-based serialization is enabled (the default for normal apps). With it off, they throw `NotSupportedException` telling you to pass a dictionary or `JsonNode`. Responses are `JsonElement` and webhooks are parsed with `JsonDocument`, so neither needs reflection. The obsolete `MHApiService` deserializes into generic types with reflection and is annotated `[RequiresUnreferencedCode]` / `[RequiresDynamicCode]`; use `MeetHourClient` instead in AOT apps.
+
+`samples/AotSmoke` (Native AOT console app) and `samples/FileBasedApp/app.cs` exercise this with reflection-based serialization off, and CI publishes and runs them on .NET 10 and .NET 11.
 
 ## Client options
 
@@ -411,6 +441,16 @@ dotnet test
 Building needs the .NET 11 SDK (it also builds the `net10.0` and `netstandard2.0` targets). On Windows the tests also run on .NET Framework 4.7.2; elsewhere you can compile that target with `dotnet build tests/MeetHour.Tests -p:IncludeNetFramework=true`.
 
 The live smoke test runs only when `MEETHOUR_CLIENT_ID`, `MEETHOUR_CLIENT_SECRET`, `MEETHOUR_USERNAME` and `MEETHOUR_PASSWORD` are set in the environment or in an uncommitted `.env` file at the repo root (`MEETHOUR_BASE_URL` is optional). It only logs in and reads data.
+
+To check Native AOT locally:
+
+```bash
+dotnet publish samples/AotSmoke -c Release -f net10.0 -o aot-out && ./aot-out/AotSmoke
+```
+
+```bash
+dotnet run samples/FileBasedApp/app.cs
+```
 
 After changing `spec/endpoints.json`, regenerate the endpoint code:
 

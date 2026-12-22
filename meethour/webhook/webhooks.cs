@@ -26,7 +26,7 @@ namespace meethour.webhook
             {
                 try
                 {
-                    var data = JsonSerializer.Deserialize<Dictionary<string, object>>(payload);
+                    var data = JsonSerializer.Deserialize(payload, global::MeetHour.MeetHourJsonContext.Default.DictionaryStringObject);
                     return ProcessEvent(data, payload);
                 }
                 catch (JsonException)
