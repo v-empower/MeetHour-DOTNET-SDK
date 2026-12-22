@@ -12,10 +12,6 @@ namespace MeetHour
         public static readonly EndpointDefinition Login = new EndpointDefinition("auth", "login", "POST", "oauth/token", false, false, new[] { "client_id", "client_secret", "username", "password" }, new[] { "grant_type", "scope" });
         /// <summary>POST oauth/token (unversioned)</summary>
         public static readonly EndpointDefinition RefreshToken = new EndpointDefinition("auth", "refreshToken", "POST", "oauth/token", false, false, new[] { "client_id", "client_secret", "refresh_token" }, new[] { "grant_type", "scope" });
-        /// <summary>POST register</summary>
-        public static readonly EndpointDefinition Register = new EndpointDefinition("auth", "register", "POST", "register", true, false, new[] { "country", "country_code", "email", "mobile", "name", "password", "timezone" }, new[] { "data", "device_token", "device_type", "strip_details", "subscription" });
-        /// <summary>POST social_login</summary>
-        public static readonly EndpointDefinition SocialLogin = new EndpointDefinition("auth", "socialLogin", "POST", "social_login", true, false, new[] { "device_token", "device_type", "email", "login_by", "name", "social_unique_id" }, new[] { "country", "country_code", "data", "mobile", "strip_details", "subscription", "timezone" });
         /// <summary>POST getjwt</summary>
         public static readonly EndpointDefinition GenerateJwt = new EndpointDefinition("meetings", "generateJwt", "POST", "getjwt", true, true, new[] { "meeting_id" }, new[] { "app_user_email", "app_user_id", "app_user_name", "config", "contact_id", "is_host", "role", "ui_config" });
         /// <summary>POST forgotpassword</summary>
@@ -108,16 +104,10 @@ namespace MeetHour
         public static readonly EndpointDefinition UpdateLicenceQuantity = new EndpointDefinition("subscriptions", "updateLicenceQuantity", "POST", "subscription/updateLicenceQty", true, true, System.Array.Empty<string>(), new[] { "qty" });
         /// <summary>POST subscription/updateSubscription</summary>
         public static readonly EndpointDefinition UpdateSubscription = new EndpointDefinition("subscriptions", "updateSubscription", "POST", "subscription/updateSubscription", true, true, System.Array.Empty<string>(), System.Array.Empty<string>());
-        /// <summary>POST meeting/totalparticipants</summary>
-        public static readonly EndpointDefinition TotalParticipants = new EndpointDefinition("meetings", "totalParticipants", "POST", "meeting/totalparticipants", true, true, System.Array.Empty<string>(), new[] { "meeting_id" });
         /// <summary>POST customer/currentSubscriptionFeatures</summary>
         public static readonly EndpointDefinition GetCurrentSubscriptionFeatures = new EndpointDefinition("account", "getCurrentSubscriptionFeatures", "POST", "customer/currentSubscriptionFeatures", true, true, System.Array.Empty<string>(), System.Array.Empty<string>());
         /// <summary>POST customer/notifications</summary>
         public static readonly EndpointDefinition SaveNotificationSettings = new EndpointDefinition("notifications", "saveNotificationSettings", "POST", "customer/notifications", true, true, new[] { "email_notification", "participant_notify_email", "push_notification", "sms_notification" }, System.Array.Empty<string>());
-        /// <summary>POST customer/recordsettings</summary>
-        public static readonly EndpointDefinition GetRecordingSettings = new EndpointDefinition("recordings", "getRecordingSettings", "POST", "customer/recordsettings", true, true, new[] { "meeting_id" }, new[] { "filter_by" });
-        /// <summary>POST customer/livestreamsettings</summary>
-        public static readonly EndpointDefinition GetLiveStreamSettings = new EndpointDefinition("storage", "getLiveStreamSettings", "POST", "customer/livestreamsettings", true, true, new[] { "meeting_id" }, System.Array.Empty<string>());
         /// <summary>POST customer/savelivestreamsettings</summary>
         public static readonly EndpointDefinition SaveLiveStreamSettings = new EndpointDefinition("storage", "saveLiveStreamSettings", "POST", "customer/savelivestreamsettings", true, true, System.Array.Empty<string>(), new[] { "customrtmp_stream_key", "customrtmps_stream_key", "facebook_stream_key", "instagram_stream_key", "linkedin_stream_key", "meethour_recording", "twich_stream_key", "vimeo_stream_key", "youtube_stream_key" });
         /// <summary>POST customer/default_livestream_settings</summary>
@@ -126,8 +116,6 @@ namespace MeetHour
         public static readonly EndpointDefinition SaveDropboxToken = new EndpointDefinition("storage", "saveDropboxToken", "POST", "customer/savedropboxtoken", true, true, new[] { "dropbox_token", "expires", "meeting_id", "refresh_token" }, System.Array.Empty<string>());
         /// <summary>POST customer/saveonedrivetoken</summary>
         public static readonly EndpointDefinition SaveOneDriveToken = new EndpointDefinition("storage", "saveOneDriveToken", "POST", "customer/saveonedrivetoken", true, true, new[] { "expires_in", "meeting_id", "onedrive_token", "refresh_token" }, System.Array.Empty<string>());
-        /// <summary>POST meeting/moderatoroptions</summary>
-        public static readonly EndpointDefinition ModeratorOptions = new EndpointDefinition("meetings", "moderatorOptions", "POST", "meeting/moderatoroptions", true, true, new[] { "meeting_id" }, new[] { "ALLOW_GUEST", "ALLOW_JOIN_BEFORE_HOST", "AUTO_CAPTION_ON_RECORDING", "AUTO_START_LIVESTREAMING", "AUTO_START_RECORDING", "AUTO_START_TRANSCRIBE", "BREAKOUT_ROOMS_ALLOWED", "CHAT_PRESERVE", "CHAT_RESTORE", "CP_CONNECT", "DISABLE_JOIN_LEAVE_NOTIFICATIONS", "DISABLE_SCREEN_SHARING_FOR_GUEST", "DONOR_BOX", "ENABLE_BREAKOUT_ROOMS", "ENABLE_EMBEED_MEETING", "ENABLE_LIVESTREAM", "ENABLE_LOBBY", "ENABLE_RECORDING", "ENABLE_TRANSCRIPTION_MODE", "ENABLE_VISITORS_MODE", "FOCUS_MODE", "FORCE_MUTE_PARTICIPANTS", "FORCE_VIDEO_MUTE_PARTICIPANTS", "HIDE_PARTICIPANT_DETAILS_VISIBILITY_CALENDAR_INVITE", "JOIN_ANYTIME", "LIVEPAD", "MUTE_PARTICIPANTS", "RECORDING_CONSENT_DIALOG", "TRANSCRIPTION_QUOTA_EXCEEDED", "VIDEO_MUTE_PARTICIPANTS", "VISITORS_AUTO_PROMOTE", "VISITORS_TOGGLE_MODE", "WHITE_BOARD", "disabledSounds" });
         /// <summary>POST meeting/archivemeeting</summary>
         public static readonly EndpointDefinition ArchiveMeeting = new EndpointDefinition("meetings", "archiveMeeting", "POST", "meeting/archivemeeting", true, true, new[] { "id" }, new[] { "meeting_id", "send_calendar_invite" });
         /// <summary>POST meeting/archivmeetinglist</summary>
@@ -160,12 +148,6 @@ namespace MeetHour
         public static readonly EndpointDefinition DeleteAccount = new EndpointDefinition("account", "deleteAccount", "POST", "customer/delete_account", true, true, new[] { "email" }, System.Array.Empty<string>());
         /// <summary>POST customer/getsinglerecording</summary>
         public static readonly EndpointDefinition GetRecording = new EndpointDefinition("recordings", "getRecording", "POST", "customer/getsinglerecording", true, true, new[] { "recording_id" }, System.Array.Empty<string>());
-        /// <summary>POST customer/sendemailverification</summary>
-        public static readonly EndpointDefinition SendEmailVerification = new EndpointDefinition("account", "sendEmailVerification", "POST", "customer/sendemailverification", true, true, System.Array.Empty<string>(), System.Array.Empty<string>());
-        /// <summary>POST customer/sendsmsverificationcode</summary>
-        public static readonly EndpointDefinition SendSmsVerificationCode = new EndpointDefinition("account", "sendSmsVerificationCode", "POST", "customer/sendsmsverificationcode", true, true, new[] { "country_code", "mobile" }, System.Array.Empty<string>());
-        /// <summary>POST customer/verifysmsverificationcode</summary>
-        public static readonly EndpointDefinition VerifySmsVerificationCode = new EndpointDefinition("account", "verifySmsVerificationCode", "POST", "customer/verifysmsverificationcode", true, true, new[] { "verification_code" }, System.Array.Empty<string>());
         /// <summary>POST customer/analytics</summary>
         public static readonly EndpointDefinition ListAnalytics = new EndpointDefinition("analytics", "listAnalytics", "POST", "customer/analytics", true, true, System.Array.Empty<string>(), new[] { "filter_by_subscription_id", "limit", "meeting_id", "page" });
         /// <summary>POST customer/notification_centre</summary>
@@ -180,8 +162,6 @@ namespace MeetHour
         public static readonly EndpointDefinition MeetingAnalytics = new EndpointDefinition("analytics", "meetingAnalytics", "POST", "customer/meeting_analytics", true, true, new[] { "meeting_id" }, new[] { "date" });
         /// <summary>POST customer/meeting_feedback</summary>
         public static readonly EndpointDefinition MeetingFeedback = new EndpointDefinition("analytics", "meetingFeedback", "POST", "customer/meeting_feedback", true, true, System.Array.Empty<string>(), new[] { "comment", "comments_total", "data", "date", "dates", "from_date", "limit", "meeting_id", "origin", "page", "participants", "rating", "ratings", "summary", "to_date" });
-        /// <summary>POST all-features</summary>
-        public static readonly EndpointDefinition GetAllFeatures = new EndpointDefinition("utility", "getAllFeatures", "POST", "all-features", true, false, System.Array.Empty<string>(), System.Array.Empty<string>());
         /// <summary>POST customer/transcriptionslist</summary>
         public static readonly EndpointDefinition ListTranscriptions = new EndpointDefinition("recordings", "listTranscriptions", "POST", "customer/transcriptionslist", true, true, System.Array.Empty<string>(), new[] { "filter_by_subscription_id", "limit", "meeting_id", "page" });
         /// <summary>POST customer/viewtranscription</summary>
@@ -236,8 +216,6 @@ namespace MeetHour
         {
             Login,
             RefreshToken,
-            Register,
-            SocialLogin,
             GenerateJwt,
             ForgotPassword,
             GetUserDetailsFromToken,
@@ -284,16 +262,12 @@ namespace MeetHour
             CancelScheduledChange,
             UpdateLicenceQuantity,
             UpdateSubscription,
-            TotalParticipants,
             GetCurrentSubscriptionFeatures,
             SaveNotificationSettings,
-            GetRecordingSettings,
-            GetLiveStreamSettings,
             SaveLiveStreamSettings,
             SaveDefaultLiveStreamSettings,
             SaveDropboxToken,
             SaveOneDriveToken,
-            ModeratorOptions,
             ArchiveMeeting,
             ArchivedMeetings,
             EditPersonalMeeting,
@@ -310,9 +284,6 @@ namespace MeetHour
             GetAvailableFeatures,
             DeleteAccount,
             GetRecording,
-            SendEmailVerification,
-            SendSmsVerificationCode,
-            VerifySmsVerificationCode,
             ListAnalytics,
             NotificationCentre,
             MarkNotificationsRead,
@@ -320,7 +291,6 @@ namespace MeetHour
             UsageAnalytics,
             MeetingAnalytics,
             MeetingFeedback,
-            GetAllFeatures,
             ListTranscriptions,
             ViewTranscription,
             GetTranscriptionQuota,

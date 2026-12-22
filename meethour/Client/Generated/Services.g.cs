@@ -28,18 +28,6 @@ namespace MeetHour
         public Task<JsonElement> RefreshTokenAsync(object? body = null, CancellationToken cancellationToken = default)
             => _client.SendAsync(EndpointCatalog.RefreshToken, body, cancellationToken);
 
-        /// <summary>POST register. Required: country, country_code, email, mobile, name, password, timezone.</summary>
-        /// <param name="body">Dictionary, JsonObject, anonymous object or request record. Extra keys are sent as given.</param>
-        /// <param name="cancellationToken">Cancels the request.</param>
-        public Task<JsonElement> RegisterAsync(object? body, CancellationToken cancellationToken = default)
-            => _client.SendAsync(EndpointCatalog.Register, body, cancellationToken);
-
-        /// <summary>POST social_login. Required: device_token, device_type, email, login_by, name, social_unique_id.</summary>
-        /// <param name="body">Dictionary, JsonObject, anonymous object or request record. Extra keys are sent as given.</param>
-        /// <param name="cancellationToken">Cancels the request.</param>
-        public Task<JsonElement> SocialLoginAsync(object? body, CancellationToken cancellationToken = default)
-            => _client.SendAsync(EndpointCatalog.SocialLogin, body, cancellationToken);
-
         /// <summary>POST forgotpassword. Required: client_id, client_secret, email.</summary>
         /// <param name="body">Dictionary, JsonObject, anonymous object or request record. Extra keys are sent as given.</param>
         /// <param name="cancellationToken">Cancels the request.</param>
@@ -113,18 +101,6 @@ namespace MeetHour
         /// <param name="cancellationToken">Cancels the request.</param>
         public Task<JsonElement> ViewMeetingAsync(object? body, CancellationToken cancellationToken = default)
             => _client.SendAsync(EndpointCatalog.ViewMeeting, body, cancellationToken);
-
-        /// <summary>POST meeting/totalparticipants. Required: none.</summary>
-        /// <param name="body">Dictionary, JsonObject, anonymous object or request record. Extra keys are sent as given.</param>
-        /// <param name="cancellationToken">Cancels the request.</param>
-        public Task<JsonElement> TotalParticipantsAsync(object? body = null, CancellationToken cancellationToken = default)
-            => _client.SendAsync(EndpointCatalog.TotalParticipants, body, cancellationToken);
-
-        /// <summary>POST meeting/moderatoroptions. Required: meeting_id.</summary>
-        /// <param name="body">Dictionary, JsonObject, anonymous object or request record. Extra keys are sent as given.</param>
-        /// <param name="cancellationToken">Cancels the request.</param>
-        public Task<JsonElement> ModeratorOptionsAsync(object? body, CancellationToken cancellationToken = default)
-            => _client.SendAsync(EndpointCatalog.ModeratorOptions, body, cancellationToken);
 
         /// <summary>POST meeting/archivemeeting. Required: id.</summary>
         /// <param name="body">Dictionary, JsonObject, anonymous object or request record. Extra keys are sent as given.</param>
@@ -248,24 +224,6 @@ namespace MeetHour
         public Task<JsonElement> DeleteAccountAsync(object? body, CancellationToken cancellationToken = default)
             => _client.SendAsync(EndpointCatalog.DeleteAccount, body, cancellationToken);
 
-        /// <summary>POST customer/sendemailverification. Required: none.</summary>
-        /// <param name="body">Dictionary, JsonObject, anonymous object or request record. Extra keys are sent as given.</param>
-        /// <param name="cancellationToken">Cancels the request.</param>
-        public Task<JsonElement> SendEmailVerificationAsync(object? body = null, CancellationToken cancellationToken = default)
-            => _client.SendAsync(EndpointCatalog.SendEmailVerification, body, cancellationToken);
-
-        /// <summary>POST customer/sendsmsverificationcode. Required: country_code, mobile.</summary>
-        /// <param name="body">Dictionary, JsonObject, anonymous object or request record. Extra keys are sent as given.</param>
-        /// <param name="cancellationToken">Cancels the request.</param>
-        public Task<JsonElement> SendSmsVerificationCodeAsync(object? body, CancellationToken cancellationToken = default)
-            => _client.SendAsync(EndpointCatalog.SendSmsVerificationCode, body, cancellationToken);
-
-        /// <summary>POST customer/verifysmsverificationcode. Required: verification_code.</summary>
-        /// <param name="body">Dictionary, JsonObject, anonymous object or request record. Extra keys are sent as given.</param>
-        /// <param name="cancellationToken">Cancels the request.</param>
-        public Task<JsonElement> VerifySmsVerificationCodeAsync(object? body, CancellationToken cancellationToken = default)
-            => _client.SendAsync(EndpointCatalog.VerifySmsVerificationCode, body, cancellationToken);
-
         /// <summary>POST customer/save_language_preference. Required: language.</summary>
         /// <param name="body">Dictionary, JsonObject, anonymous object or request record. Extra keys are sent as given.</param>
         /// <param name="cancellationToken">Cancels the request.</param>
@@ -303,12 +261,6 @@ namespace MeetHour
         /// <param name="cancellationToken">Cancels the request.</param>
         public Task<JsonElement> GetTimezonesAsync(object? body = null, CancellationToken cancellationToken = default)
             => _client.SendAsync(EndpointCatalog.GetTimezones, body, cancellationToken);
-
-        /// <summary>POST all-features. Required: none.</summary>
-        /// <param name="body">Dictionary, JsonObject, anonymous object or request record. Extra keys are sent as given.</param>
-        /// <param name="cancellationToken">Cancels the request.</param>
-        public Task<JsonElement> GetAllFeaturesAsync(object? body = null, CancellationToken cancellationToken = default)
-            => _client.SendAsync(EndpointCatalog.GetAllFeatures, body, cancellationToken);
     }
 
     /// <summary>Endpoints of the <c>contacts</c> module.</summary>
@@ -577,68 +529,12 @@ namespace MeetHour
             => _client.SendAsync(EndpointCatalog.RegisterDevice, body, cancellationToken);
     }
 
-    /// <summary>Endpoints of the <c>recordings</c> module.</summary>
-    public sealed partial class RecordingsService
-    {
-        private readonly MeetHourClient _client;
-
-        internal RecordingsService(MeetHourClient client) { _client = client; }
-
-        /// <summary>POST customer/recordsettings. Required: meeting_id.</summary>
-        /// <param name="body">Dictionary, JsonObject, anonymous object or request record. Extra keys are sent as given.</param>
-        /// <param name="cancellationToken">Cancels the request.</param>
-        public Task<JsonElement> GetRecordingSettingsAsync(object? body, CancellationToken cancellationToken = default)
-            => _client.SendAsync(EndpointCatalog.GetRecordingSettings, body, cancellationToken);
-
-        /// <summary>POST customer/videorecordinglist. Required: none.</summary>
-        /// <param name="body">Dictionary, JsonObject, anonymous object or request record. Extra keys are sent as given.</param>
-        /// <param name="cancellationToken">Cancels the request.</param>
-        public Task<JsonElement> ListRecordingsAsync(object? body = null, CancellationToken cancellationToken = default)
-            => _client.SendAsync(EndpointCatalog.ListRecordings, body, cancellationToken);
-
-        /// <summary>POST customer/deleterecording. Required: recording_id.</summary>
-        /// <param name="body">Dictionary, JsonObject, anonymous object or request record. Extra keys are sent as given.</param>
-        /// <param name="cancellationToken">Cancels the request.</param>
-        public Task<JsonElement> DeleteRecordingAsync(object? body, CancellationToken cancellationToken = default)
-            => _client.SendAsync(EndpointCatalog.DeleteRecording, body, cancellationToken);
-
-        /// <summary>POST customer/getsinglerecording. Required: recording_id.</summary>
-        /// <param name="body">Dictionary, JsonObject, anonymous object or request record. Extra keys are sent as given.</param>
-        /// <param name="cancellationToken">Cancels the request.</param>
-        public Task<JsonElement> GetRecordingAsync(object? body, CancellationToken cancellationToken = default)
-            => _client.SendAsync(EndpointCatalog.GetRecording, body, cancellationToken);
-
-        /// <summary>POST customer/transcriptionslist. Required: none.</summary>
-        /// <param name="body">Dictionary, JsonObject, anonymous object or request record. Extra keys are sent as given.</param>
-        /// <param name="cancellationToken">Cancels the request.</param>
-        public Task<JsonElement> ListTranscriptionsAsync(object? body = null, CancellationToken cancellationToken = default)
-            => _client.SendAsync(EndpointCatalog.ListTranscriptions, body, cancellationToken);
-
-        /// <summary>POST customer/viewtranscription. Required: transcription_id.</summary>
-        /// <param name="body">Dictionary, JsonObject, anonymous object or request record. Extra keys are sent as given.</param>
-        /// <param name="cancellationToken">Cancels the request.</param>
-        public Task<JsonElement> ViewTranscriptionAsync(object? body, CancellationToken cancellationToken = default)
-            => _client.SendAsync(EndpointCatalog.ViewTranscription, body, cancellationToken);
-
-        /// <summary>POST customer/transcriptionquota. Required: none.</summary>
-        /// <param name="body">Dictionary, JsonObject, anonymous object or request record. Extra keys are sent as given.</param>
-        /// <param name="cancellationToken">Cancels the request.</param>
-        public Task<JsonElement> GetTranscriptionQuotaAsync(object? body = null, CancellationToken cancellationToken = default)
-            => _client.SendAsync(EndpointCatalog.GetTranscriptionQuota, body, cancellationToken);
-    }
-
     /// <summary>Endpoints of the <c>storage</c> module.</summary>
     public sealed partial class StorageService
     {
         private readonly MeetHourClient _client;
 
         internal StorageService(MeetHourClient client) { _client = client; }
-
-        /// <summary>POST customer/livestreamsettings. Required: meeting_id.</summary>
-        /// <param name="body">Dictionary, JsonObject, anonymous object or request record. Extra keys are sent as given.</param>
-        /// <param name="cancellationToken">Cancels the request.</param>
-        public Task<JsonElement> GetLiveStreamSettingsAsync(object? body, CancellationToken cancellationToken = default)
-            => _client.SendAsync(EndpointCatalog.GetLiveStreamSettings, body, cancellationToken);
 
         /// <summary>POST customer/savelivestreamsettings. Required: none.</summary>
         /// <param name="body">Dictionary, JsonObject, anonymous object or request record. Extra keys are sent as given.</param>
@@ -681,6 +577,50 @@ namespace MeetHour
         /// <param name="cancellationToken">Cancels the request.</param>
         public Task<JsonElement> LogoutCloudProvidersAsync(object? body, CancellationToken cancellationToken = default)
             => _client.SendAsync(EndpointCatalog.LogoutCloudProviders, body, cancellationToken);
+    }
+
+    /// <summary>Endpoints of the <c>recordings</c> module.</summary>
+    public sealed partial class RecordingsService
+    {
+        private readonly MeetHourClient _client;
+
+        internal RecordingsService(MeetHourClient client) { _client = client; }
+
+        /// <summary>POST customer/videorecordinglist. Required: none.</summary>
+        /// <param name="body">Dictionary, JsonObject, anonymous object or request record. Extra keys are sent as given.</param>
+        /// <param name="cancellationToken">Cancels the request.</param>
+        public Task<JsonElement> ListRecordingsAsync(object? body = null, CancellationToken cancellationToken = default)
+            => _client.SendAsync(EndpointCatalog.ListRecordings, body, cancellationToken);
+
+        /// <summary>POST customer/deleterecording. Required: recording_id.</summary>
+        /// <param name="body">Dictionary, JsonObject, anonymous object or request record. Extra keys are sent as given.</param>
+        /// <param name="cancellationToken">Cancels the request.</param>
+        public Task<JsonElement> DeleteRecordingAsync(object? body, CancellationToken cancellationToken = default)
+            => _client.SendAsync(EndpointCatalog.DeleteRecording, body, cancellationToken);
+
+        /// <summary>POST customer/getsinglerecording. Required: recording_id.</summary>
+        /// <param name="body">Dictionary, JsonObject, anonymous object or request record. Extra keys are sent as given.</param>
+        /// <param name="cancellationToken">Cancels the request.</param>
+        public Task<JsonElement> GetRecordingAsync(object? body, CancellationToken cancellationToken = default)
+            => _client.SendAsync(EndpointCatalog.GetRecording, body, cancellationToken);
+
+        /// <summary>POST customer/transcriptionslist. Required: none.</summary>
+        /// <param name="body">Dictionary, JsonObject, anonymous object or request record. Extra keys are sent as given.</param>
+        /// <param name="cancellationToken">Cancels the request.</param>
+        public Task<JsonElement> ListTranscriptionsAsync(object? body = null, CancellationToken cancellationToken = default)
+            => _client.SendAsync(EndpointCatalog.ListTranscriptions, body, cancellationToken);
+
+        /// <summary>POST customer/viewtranscription. Required: transcription_id.</summary>
+        /// <param name="body">Dictionary, JsonObject, anonymous object or request record. Extra keys are sent as given.</param>
+        /// <param name="cancellationToken">Cancels the request.</param>
+        public Task<JsonElement> ViewTranscriptionAsync(object? body, CancellationToken cancellationToken = default)
+            => _client.SendAsync(EndpointCatalog.ViewTranscription, body, cancellationToken);
+
+        /// <summary>POST customer/transcriptionquota. Required: none.</summary>
+        /// <param name="body">Dictionary, JsonObject, anonymous object or request record. Extra keys are sent as given.</param>
+        /// <param name="cancellationToken">Cancels the request.</param>
+        public Task<JsonElement> GetTranscriptionQuotaAsync(object? body = null, CancellationToken cancellationToken = default)
+            => _client.SendAsync(EndpointCatalog.GetTranscriptionQuota, body, cancellationToken);
     }
 
     /// <summary>Endpoints of the <c>analytics</c> module.</summary>
