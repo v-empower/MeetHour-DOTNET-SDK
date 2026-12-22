@@ -195,7 +195,7 @@ namespace MeetHour
         /// <summary>POST customer/saveVoiceClonepreference</summary>
         public static readonly EndpointDefinition SaveVoiceClonePreference = new EndpointDefinition("account", "saveVoiceClonePreference", "POST", "customer/saveVoiceClonepreference", true, true, new[] { "voiceClone" }, System.Array.Empty<string>());
         /// <summary>POST webinar/schedule</summary>
-        public static readonly EndpointDefinition ScheduleWebinar = new EndpointDefinition("webinars", "scheduleWebinar", "POST", "webinar/schedule", true, true, new[] { "startAt", "endAt" }, new[] { "room", "meeting_id", "topic", "title", "agenda", "passcode", "timezone", "options", "people", "setup", "visitorsToggleMode", "videoSource", "videoUrl", "videoSecureId", "durationSec", "loop", "waitingText", "waitingVideoUrl", "breakText", "breakVideoUrl" });
+        public static readonly EndpointDefinition ScheduleWebinar = new EndpointDefinition("webinars", "scheduleWebinar", "POST", "webinar/schedule", true, true, new[] { "startAt", "endAt" }, new[] { "room", "meeting_id", "topic", "title", "agenda", "passcode", "timezone", "options", "people", "setup", "visitorsToggleMode", "videoSource", "videoUrl", "videoSecureId", "durationSec", "loop", "waitingText", "waitingVideoUrl", "breakText", "breakVideoUrl", "registration", "notify" });
         /// <summary>POST webinar/view</summary>
         public static readonly EndpointDefinition ViewWebinar = new EndpointDefinition("webinars", "viewWebinar", "POST", "webinar/view", true, true, new[] { "room" }, System.Array.Empty<string>());
         /// <summary>POST webinar/list</summary>
@@ -208,6 +208,32 @@ namespace MeetHour
         public static readonly EndpointDefinition CreateRegistrant = new EndpointDefinition("webinars", "createRegistrant", "POST", "webinar/registrants/create", true, true, new[] { "room", "email", "first_name" }, new[] { "last_name", "phone", "org", "job_title", "country", "answers" });
         /// <summary>POST webinar/registrants/list</summary>
         public static readonly EndpointDefinition ListRegistrants = new EndpointDefinition("webinars", "listRegistrants", "POST", "webinar/registrants/list", true, true, new[] { "room" }, new[] { "search", "limit", "offset" });
+        /// <summary>POST webinar/registration/view</summary>
+        public static readonly EndpointDefinition ViewRegistration = new EndpointDefinition("webinars", "viewRegistration", "POST", "webinar/registration/view", true, true, System.Array.Empty<string>(), new[] { "room", "meeting_id" });
+        /// <summary>POST webinar/registration/update</summary>
+        public static readonly EndpointDefinition UpdateRegistration = new EndpointDefinition("webinars", "updateRegistration", "POST", "webinar/registration/update", true, true, System.Array.Empty<string>(), new[] { "room", "meeting_id", "mode", "open", "external_url", "capacity", "closes_at", "fields", "questions", "highlights", "show_speakers", "show_host", "show_seats_left", "landing", "price", "reminders", "remove_banner", "banner" }, multipart: new[] { "banner" });
+        /// <summary>POST webinar/registration/media</summary>
+        public static readonly EndpointDefinition UploadRegistrationMedia = new EndpointDefinition("webinars", "uploadRegistrationMedia", "POST", "webinar/registration/media", true, true, new[] { "kind", "file" }, new[] { "room", "meeting_id" }, multipart: new[] { "file" });
+        /// <summary>POST webinar/registrants/view</summary>
+        public static readonly EndpointDefinition ViewRegistrant = new EndpointDefinition("webinars", "viewRegistrant", "POST", "webinar/registrants/view", true, true, System.Array.Empty<string>(), new[] { "room", "meeting_id", "registrant_id", "email" });
+        /// <summary>POST webinar/registrants/delete</summary>
+        public static readonly EndpointDefinition DeleteRegistrants = new EndpointDefinition("webinars", "deleteRegistrants", "POST", "webinar/registrants/delete", true, true, System.Array.Empty<string>(), new[] { "room", "meeting_id", "registrant_id", "email", "registrant_ids" });
+        /// <summary>POST webinar/registrants/resend</summary>
+        public static readonly EndpointDefinition ResendRegistrantEmail = new EndpointDefinition("webinars", "resendRegistrantEmail", "POST", "webinar/registrants/resend", true, true, System.Array.Empty<string>(), new[] { "room", "meeting_id", "registrant_id", "email" });
+        /// <summary>POST webinar/registrants/import</summary>
+        public static readonly EndpointDefinition ImportRegistrants = new EndpointDefinition("webinars", "importRegistrants", "POST", "webinar/registrants/import", true, true, System.Array.Empty<string>(), new[] { "room", "meeting_id", "registrants", "contact_group_id" });
+        /// <summary>POST webinar/registrants/export</summary>
+        public static readonly EndpointDefinition ExportRegistrants = new EndpointDefinition("webinars", "exportRegistrants", "POST", "webinar/registrants/export", true, true, System.Array.Empty<string>(), new[] { "room", "meeting_id" }, textResponse: true);
+        /// <summary>POST webinar/payments/list</summary>
+        public static readonly EndpointDefinition ListWebinarPayments = new EndpointDefinition("webinars", "listWebinarPayments", "POST", "webinar/payments/list", true, true, System.Array.Empty<string>(), new[] { "room", "meeting_id" });
+        /// <summary>POST webinar/participants/list</summary>
+        public static readonly EndpointDefinition ListParticipants = new EndpointDefinition("webinars", "listParticipants", "POST", "webinar/participants/list", true, true, System.Array.Empty<string>(), new[] { "room", "meeting_id" }, pending: "portal PR #1581");
+        /// <summary>POST webinar/participants/add</summary>
+        public static readonly EndpointDefinition AddParticipant = new EndpointDefinition("webinars", "addParticipant", "POST", "webinar/participants/add", true, true, new[] { "name", "role" }, new[] { "room", "meeting_id", "email", "initial_destination", "id", "notify" }, pending: "portal PR #1581");
+        /// <summary>POST webinar/participants/update</summary>
+        public static readonly EndpointDefinition UpdateParticipant = new EndpointDefinition("webinars", "updateParticipant", "POST", "webinar/participants/update", true, true, System.Array.Empty<string>(), new[] { "room", "meeting_id", "participant_id", "email", "role", "initial_destination", "name", "notify" }, pending: "portal PR #1581");
+        /// <summary>POST webinar/participants/remove</summary>
+        public static readonly EndpointDefinition RemoveParticipant = new EndpointDefinition("webinars", "removeParticipant", "POST", "webinar/participants/remove", true, true, System.Array.Empty<string>(), new[] { "room", "meeting_id", "participant_id", "email", "notify" }, pending: "portal PR #1581");
         /// <summary>POST api/v1.3/customer/meeting_analytics (unversioned)</summary>
         public static readonly EndpointDefinition MeetingAnalyticsV13 = new EndpointDefinition("analytics", "meetingAnalyticsV13", "POST", "api/v1.3/customer/meeting_analytics", false, true, new[] { "meeting_id" }, new[] { "date" });
 
@@ -314,6 +340,19 @@ namespace MeetHour
             WebinarToken,
             CreateRegistrant,
             ListRegistrants,
+            ViewRegistration,
+            UpdateRegistration,
+            UploadRegistrationMedia,
+            ViewRegistrant,
+            DeleteRegistrants,
+            ResendRegistrantEmail,
+            ImportRegistrants,
+            ExportRegistrants,
+            ListWebinarPayments,
+            ListParticipants,
+            AddParticipant,
+            UpdateParticipant,
+            RemoveParticipant,
             MeetingAnalyticsV13,
         };
     }

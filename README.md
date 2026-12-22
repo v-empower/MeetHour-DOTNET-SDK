@@ -130,6 +130,43 @@ The 1.0 `ScheduleMeeting` and `EditMeeting` types have matching `PresentationMod
 
 These fields need a Meet Hour server with presentation mode support; an older server ignores them.
 
+### Uploads and CSV exports
+
+`UpdateRegistrationAsync` (`banner`) and `UploadRegistrationMediaAsync` (`file`) take files. A file field accepts a `MeetHourFile` (`FromPath`, `FromBytes`, `FromStream`), a file path, a `FileInfo`, a `Stream` or a `byte[]`. When a file is present the request is sent as `multipart/form-data`: the file as a file part and every other field as a form field, with nested objects and arrays in bracket notation (`questions[0][label]`), booleans as `1`/`0` and `null` as an empty value. Without a file the request is JSON as usual.
+
+```csharp
+// Registration page with a banner, questions, a price (in major units) and reminders.
+await client.Webinars.UpdateRegistrationAsync(new Dictionary<string, object?>
+{
+    ["room"] = room,
+    ["mode"] = "page",
+    ["capacity"] = 200,
+    ["closes_at"] = "2026-12-30T09:00:00Z", // UTC
+    ["questions"] = new[]
+    {
+        new Dictionary<string, object?> { ["label"] = "Company", ["type"] = "text", ["required"] = true },
+    },
+    ["price"] = new Dictionary<string, object?> { ["amount"] = 49, ["currency"] = "usd", ["gateway"] = "stripe" },
+    ["reminders"] = new[] { 1440, 60 },
+    ["banner"] = MeetHourFile.FromPath("banner.png"),
+});
+
+var media = await client.Webinars.UploadRegistrationMediaAsync(new Dictionary<string, object?>
+{
+    ["room"] = room, ["kind"] = "photo", ["file"] = MeetHourFile.FromPath("speaker.jpg"),
+});
+var photoUrl = media.GetProperty("url").GetString();
+```
+
+`ExportRegistrantsAsync` returns the CSV as a `string`. Errors on these endpoints still throw `MeetHourApiException`.
+
+```csharp
+string csv = await client.Webinars.ExportRegistrantsAsync(new { room });
+File.WriteAllText("registrants.csv", csv);
+```
+
+The webinar participant methods (`ListParticipantsAsync`, `AddParticipantAsync`, `UpdateParticipantAsync`, `RemoveParticipantAsync`) are available once portal PR #1581 is deployed on the server. Until then the server answers them with an error, which the SDK raises as `MeetHourApiException`.
+
 ### Native AOT, trimming and file-based apps
 
 The `net10.0` and `net11.0` builds are marked `IsAotCompatible` and `IsTrimmable`, and the SDK does not use reflection-based JSON serialization for its own work. That matters for Native AOT, trimmed apps and .NET file-based apps (`dotnet run app.cs`, which default to `PublishAot=true`), where reflection-based serialization is switched off.
@@ -140,6 +177,7 @@ In those apps, pass request bodies as one of these, which are converted without 
 - `JsonObject` / `JsonNode`
 - `JsonElement`
 - JSON text (`string`)
+- `MeetHourFile` (or `byte[]`) values in file fields
 - the `Prepare()` output of the 1.0 `Type` classes
 
 ```csharp
@@ -235,7 +273,7 @@ app.MapPost("/meethour/webhook", async (HttpRequest request) =>
 
 ## Endpoints
 
-All 101 public v1.2 endpoints. Endpoints used only by Meet Hour's own apps and conference servers (registration, social login, verification codes, moderator options and similar) are private and not part of the SDK. The list is generated from [`spec/endpoints.json`](spec/endpoints.json); a unit test fails if any entry has no SDK method.
+All 114 public v1.2 endpoints. Endpoints used only by Meet Hour's own apps and conference servers (registration, social login, verification codes, moderator options and similar) are private and not part of the SDK. The list is generated from [`spec/endpoints.json`](spec/endpoints.json); a unit test fails if any entry has no SDK method.
 
 #### Auth (`client.Auth`)
 
@@ -397,6 +435,21 @@ All 101 public v1.2 endpoints. Endpoints used only by Meet Hour's own apps and c
 | `WebinarTokenAsync` | POST | `/api/v1.2/webinar/token` | `room` |
 | `CreateRegistrantAsync` | POST | `/api/v1.2/webinar/registrants/create` | `room`, `email`, `first_name` |
 | `ListRegistrantsAsync` | POST | `/api/v1.2/webinar/registrants/list` | `room` |
+| `ViewRegistrationAsync` | POST | `/api/v1.2/webinar/registration/view` | — |
+| `UpdateRegistrationAsync` 📎 | POST | `/api/v1.2/webinar/registration/update` | — |
+| `UploadRegistrationMediaAsync` 📎 | POST | `/api/v1.2/webinar/registration/media` | `kind`, `file` |
+| `ViewRegistrantAsync` | POST | `/api/v1.2/webinar/registrants/view` | — |
+| `DeleteRegistrantsAsync` | POST | `/api/v1.2/webinar/registrants/delete` | — |
+| `ResendRegistrantEmailAsync` | POST | `/api/v1.2/webinar/registrants/resend` | — |
+| `ImportRegistrantsAsync` | POST | `/api/v1.2/webinar/registrants/import` | — |
+| `ExportRegistrantsAsync` (returns CSV `string`) | POST | `/api/v1.2/webinar/registrants/export` | — |
+| `ListWebinarPaymentsAsync` | POST | `/api/v1.2/webinar/payments/list` | — |
+| `ListParticipantsAsync` ⏳ | POST | `/api/v1.2/webinar/participants/list` | — |
+| `AddParticipantAsync` ⏳ | POST | `/api/v1.2/webinar/participants/add` | `name`, `role` |
+| `UpdateParticipantAsync` ⏳ | POST | `/api/v1.2/webinar/participants/update` | — |
+| `RemoveParticipantAsync` ⏳ | POST | `/api/v1.2/webinar/participants/remove` | — |
+
+📎 takes a file field (sent as `multipart/form-data`, see [Uploads](#uploads-and-csv-exports)). ⏳ available once portal PR #1581 (webinar participants) is deployed on the server.
 
 `GetTimezonesAsync` and `GetCountriesAsync` need the access token, so log in first. For `AddContactsToGroupAsync` and `RemoveContactsFromGroupAsync`, `contact_id` is an array or list of contact IDs (`contact_id = new[] { 11, 12 }`); a single ID is wrapped into an array.
 

@@ -70,6 +70,21 @@ Check(handler.Last!.Body!["contact_id"] is JsonArray ids && (int)ids[0]! == 14, 
 await client.Account.GetUserDetailsFromTokenAsync();
 Check(handler.Last!.Method == "GET" && handler.Last.Body == null, "GET endpoint");
 
+await client.Webinars.UpdateRegistrationAsync(new Dictionary<string, object?>
+{
+    ["room"] = "r1",
+    ["mode"] = "page",
+    ["show_host"] = true,
+    ["questions"] = new[] { new Dictionary<string, object?> { ["label"] = "Company", ["type"] = "text" } },
+    ["banner"] = MeetHourFile.FromBytes(new byte[] { 1, 2, 3 }, "banner.png"),
+});
+Check(handler.Form != null && handler.Form["questions[0][label]"] == "Company" && handler.Form["show_host"] == "1"
+      && handler.FileName == "banner.png" && handler.FileBytes == 3,
+    "multipart upload with bracket fields and a file");
+
+var csv = await client.Webinars.ExportRegistrantsAsync(new Dictionary<string, object?> { ["room"] = "r1" });
+Check(csv.StartsWith("first_name,email"), "CSV export returned as text");
+
 try
 {
     await client.Meetings.ViewMeetingAsync(new { meeting_id = "anonymous" });
@@ -108,16 +123,35 @@ sealed class FakeApi : HttpMessageHandler
     public sealed record Request(string Method, string Url, string? Auth, JsonObject? Body);
 
     public Request? Last { get; private set; }
+    public Dictionary<string, string>? Form { get; private set; }
+    public string? FileName { get; private set; }
+    public int FileBytes { get; private set; }
 
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
-        var text = request.Content == null ? null : await request.Content.ReadAsStringAsync(cancellationToken);
+        Form = null;
+        if (request.Content is MultipartFormDataContent multipart)
+        {
+            Form = new Dictionary<string, string>();
+            foreach (var part in multipart)
+            {
+                var name = part.Headers.ContentDisposition!.Name!.Trim('"');
+                if (part.Headers.ContentDisposition.FileName is { } file)
+                {
+                    FileName = file.Trim('"');
+                    FileBytes = (await part.ReadAsByteArrayAsync(cancellationToken)).Length;
+                }
+                else Form[name] = await part.ReadAsStringAsync(cancellationToken);
+            }
+        }
+        var text = request.Content == null || Form != null ? null : await request.Content.ReadAsStringAsync(cancellationToken);
         var body = text == null ? null : JsonNode.Parse(text)!.AsObject();
         Last = new Request(request.Method.Method, request.RequestUri!.ToString(), request.Headers.Authorization?.ToString(), body);
 
         var json = request.RequestUri!.AbsolutePath switch
         {
             "/oauth/token" => "{\"access_token\":\"AT\",\"refresh_token\":\"RT\"}",
+            "/api/v1.2/webinar/registrants/export" => "first_name,email\nAna,ana@example.com\n",
             _ when (string?)body?["meeting_id"] == "missing" => "{\"success\":false,\"code\":1006,\"message\":\"Meeting not found\"}",
             _ => "{\"success\":true,\"data\":{}}",
         };

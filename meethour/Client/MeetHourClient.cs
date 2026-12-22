@@ -135,28 +135,45 @@ namespace MeetHour
             return SendCoreAsync(ep, body, cancellationToken);
         }
 
+        /// <summary>
+        /// Calls a catalogue endpoint that answers with text (e.g. CSV) and returns the body as a string.
+        /// HTTP errors and <c>"success": false</c> JSON answers still throw <see cref="MeetHourApiException"/>.
+        /// </summary>
+        public async Task<string> SendTextAsync(EndpointDefinition endpoint, object? body = null, CancellationToken cancellationToken = default)
+        {
+            var (status, text) = await SendRawAsync(endpoint, body, cancellationToken).ConfigureAwait(false);
+            return ParseTextResponse(status, text);
+        }
+
         private async Task<JsonElement> SendCoreAsync(EndpointDefinition endpoint, object? body, CancellationToken cancellationToken)
+        {
+            var (status, text) = await SendRawAsync(endpoint, body, cancellationToken).ConfigureAwait(false);
+            var result = ParseResponse(status, text);
+            AfterResponse(endpoint, result, status, text);
+            return result;
+        }
+
+        private async Task<(int Status, string Text)> SendRawAsync(EndpointDefinition endpoint, object? body, CancellationToken cancellationToken)
         {
             if (endpoint == null) throw new ArgumentNullException(nameof(endpoint));
 
+            var files = MultipartBody.ExtractFiles(endpoint, ref body);
             var payload = ToJsonObject(body);
             ApplyDefaults(endpoint, payload);
-            Validate(endpoint, payload);
+            Validate(endpoint, payload, files);
 
             var usedToken = AccessToken;
-            var (status, text) = await SendHttpAsync(endpoint, payload, usedToken, cancellationToken).ConfigureAwait(false);
+            var (status, text) = await SendHttpAsync(endpoint, payload, files, usedToken, cancellationToken).ConfigureAwait(false);
 
             if (status == 401 && endpoint.Auth && CanAutoRefresh())
             {
                 if (await TryAutoRefreshAsync(usedToken, cancellationToken).ConfigureAwait(false))
                 {
-                    (status, text) = await SendHttpAsync(endpoint, payload, AccessToken, cancellationToken).ConfigureAwait(false);
+                    (status, text) = await SendHttpAsync(endpoint, payload, files, AccessToken, cancellationToken).ConfigureAwait(false);
                 }
             }
 
-            var result = ParseResponse(status, text);
-            AfterResponse(endpoint, result, status, text);
-            return result;
+            return (status, text);
         }
 
         private bool CanAutoRefresh() =>
@@ -253,11 +270,12 @@ namespace MeetHour
                 payload[key] = value;
         }
 
-        private static void Validate(EndpointDefinition endpoint, JsonObject payload)
+        private static void Validate(EndpointDefinition endpoint, JsonObject payload, IReadOnlyList<KeyValuePair<string, MeetHourFile>> files)
         {
             List<string>? missing = null;
             foreach (var field in endpoint.Required)
             {
+                if (files.Any(f => f.Key == field)) continue;
                 if (!payload.TryGetPropertyValue(field, out var value) || value == null)
                     (missing ??= new List<string>()).Add(field);
             }
@@ -266,19 +284,22 @@ namespace MeetHour
 
         internal static JsonObject ToJsonObject(object? body) => JsonBody.ToJsonObject(body);
 
-        private async Task<(int Status, string Text)> SendHttpAsync(EndpointDefinition endpoint, JsonObject payload, string? token, CancellationToken cancellationToken)
+        private async Task<(int Status, string Text)> SendHttpAsync(EndpointDefinition endpoint, JsonObject payload, IReadOnlyList<KeyValuePair<string, MeetHourFile>> files, string? token, CancellationToken cancellationToken)
         {
             var isGet = string.Equals(endpoint.Http, "GET", StringComparison.OrdinalIgnoreCase);
             var url = BuildUrl(endpoint);
             if (isGet && payload.Count > 0) url += "?" + ToQueryString(payload);
 
             using var request = new HttpRequestMessage(isGet ? HttpMethod.Get : new HttpMethod(endpoint.Http.ToUpperInvariant()), url);
+            if (endpoint.TextResponse) request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("text/csv"));
             request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
             request.Headers.TryAddWithoutValidation("User-Agent", $"meethour-dotnet-sdk/{SdkVersion}");
             if (endpoint.Auth && !string.IsNullOrEmpty(token))
                 request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
             if (!isGet)
-                request.Content = new StringContent(payload.ToJsonString(), Encoding.UTF8, "application/json");
+                request.Content = files.Count > 0
+                    ? MultipartBody.Build(payload, files)
+                    : new StringContent(payload.ToJsonString(), Encoding.UTF8, "application/json");
 
             using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
             if (_options.Timeout > TimeSpan.Zero && _options.Timeout != System.Threading.Timeout.InfiniteTimeSpan)
@@ -317,6 +338,30 @@ namespace MeetHour
                     var v = kv.Value is JsonValue jv && jv.TryGetValue<string>(out var s) ? s : kv.Value!.ToJsonString();
                     return Uri.EscapeDataString(kv.Key) + "=" + Uri.EscapeDataString(v);
                 }));
+        }
+
+        internal static string ParseTextResponse(int status, string text)
+        {
+            JsonElement? root = null;
+            var trimmed = text.TrimStart();
+            if (trimmed.StartsWith("{", StringComparison.Ordinal))
+            {
+                try
+                {
+                    using var doc = JsonDocument.Parse(text);
+                    root = doc.RootElement.Clone();
+                }
+                catch (JsonException)
+                {
+                    root = null;
+                }
+            }
+
+            if (status >= 400)
+                throw BuildApiException(status, root, text, $"HTTP {status}");
+            if (root is JsonElement r && r.ValueKind == JsonValueKind.Object && r.TryGetProperty("success", out var success) && IsFalse(success))
+                throw BuildApiException(status, r, text, "Request was not successful.");
+            return text;
         }
 
         internal static JsonElement ParseResponse(int status, string text)

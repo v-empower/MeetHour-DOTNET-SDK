@@ -26,6 +26,19 @@ public class CoverageTests
     }
 
     [Fact]
+    public void Catalogue_has_114_endpoints_and_text_endpoints_return_strings()
+    {
+        Assert.Equal(114, Spec.Endpoints.Count());
+        Assert.Equal(114, EndpointCatalog.All.Count);
+        foreach (var e in Spec.Endpoints)
+        {
+            var text = e.TryGetProperty("response", out var r) && r.GetString() == "text";
+            var m = FindBodyMethod(typeof(MeetHourClient), Spec.Pascal(e.GetProperty("name").GetString()!) + "Async")!;
+            Assert.Equal(text ? typeof(Task<string>) : typeof(Task<JsonElement>), m.ReturnType);
+        }
+    }
+
+    [Fact]
     public void Endpoint_catalog_matches_spec_exactly()
     {
         var specNames = Spec.Endpoints.Select(e => e.GetProperty("name").GetString()!).ToList();
@@ -41,6 +54,9 @@ public class CoverageTests
             Assert.Equal(e.GetProperty("auth").GetBoolean(), def.Auth);
             Assert.Equal(Spec.Strings(e, "required"), def.Required);
             Assert.Equal(Spec.Strings(e, "optional"), def.Optional);
+            Assert.Equal(e.TryGetProperty("multipart", out _) ? Spec.Strings(e, "multipart") : Array.Empty<string>(), def.Multipart);
+            Assert.Equal(e.TryGetProperty("response", out var resp) && resp.GetString() == "text", def.TextResponse);
+            Assert.Equal(e.TryGetProperty("pending", out var pend) ? pend.GetString() : null, def.Pending);
         }
     }
 
@@ -57,8 +73,7 @@ public class CoverageTests
         foreach (var field in Spec.Strings(e, "required")) body[field] = "v-" + field;
 
         var method = FindBodyMethod(typeof(MeetHourClient), Spec.Pascal(name) + "Async")!;
-        var task = (Task<JsonElement>)method.Invoke(client, new object?[] { body, CancellationToken.None })!;
-        await task;
+        await (Task)method.Invoke(client, new object?[] { body, CancellationToken.None })!;
 
         var req = Assert.Single(handler.Requests);
         var http = e.GetProperty("http").GetString()!;
@@ -105,7 +120,7 @@ public class CoverageTests
         var method = FindBodyMethod(typeof(MeetHourClient), Spec.Pascal(name) + "Async")!;
 
         var ex = await Assert.ThrowsAsync<MeetHourValidationException>(() =>
-            (Task<JsonElement>)method.Invoke(client, new object?[] { new Dictionary<string, object?>(), CancellationToken.None })!);
+            (Task)method.Invoke(client, new object?[] { new Dictionary<string, object?>(), CancellationToken.None })!);
 
         Assert.Equal(required, ex.MissingFields);
         Assert.Empty(handler.Requests);
@@ -114,7 +129,7 @@ public class CoverageTests
     private static MethodInfo? FindBodyMethod(Type type, string name) =>
         type.GetMethods(BindingFlags.Public | BindingFlags.Instance)
             .FirstOrDefault(m => m.Name == name
-                && m.ReturnType == typeof(Task<JsonElement>)
+                && (m.ReturnType == typeof(Task<JsonElement>) || m.ReturnType == typeof(Task<string>))
                 && m.GetParameters().Length == 2
                 && m.GetParameters()[0].ParameterType == typeof(object)
                 && m.GetParameters()[1].ParameterType == typeof(CancellationToken));

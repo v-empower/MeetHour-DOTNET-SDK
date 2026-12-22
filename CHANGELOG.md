@@ -3,7 +3,7 @@
 ## 1.1.0 - 2026-12-22
 
 ### Added
-- `MeetHourClient`: covers all 101 public v1.2 endpoints, grouped by module (`client.Meetings`, `client.Contacts`, `client.Webinars`, …) and also available flat on the client. Every method is `…Async`, takes a `CancellationToken` and returns the decoded `JsonElement`.
+- `MeetHourClient`: covers all 114 public v1.2 endpoints, grouped by module (`client.Meetings`, `client.Contacts`, `client.Webinars`, …) and also available flat on the client. Every method is `…Async`, takes a `CancellationToken` and returns the decoded `JsonElement`.
 - `MeetHourClientOptions`: `BaseUrl`, `ApiVersion`, `Timeout`, `AccessToken`, `ClientId`, `ClientSecret`, `RefreshToken`, `AutoRefresh`. All state is per client instance.
 - Constructors that take an `HttpClient`, for `IHttpClientFactory` and tests.
 - Login and refresh store the returned tokens on the client; `TokensUpdated` event.
@@ -29,6 +29,13 @@
 
 ### Fixed
 - `meethour.webhook.WebhookHandler` rejected every valid event as "Event type missing" because `event_type` was read as a string from a `JsonElement`.
+
+### Webinar registration and participants
+- New webinar methods: `ViewRegistrationAsync`, `UpdateRegistrationAsync`, `UploadRegistrationMediaAsync`, `ViewRegistrantAsync`, `DeleteRegistrantsAsync`, `ResendRegistrantEmailAsync`, `ImportRegistrantsAsync`, `ExportRegistrantsAsync`, `ListWebinarPaymentsAsync`, and `ListParticipantsAsync`, `AddParticipantAsync`, `UpdateParticipantAsync`, `RemoveParticipantAsync` (available once portal PR #1581 is deployed).
+- `ScheduleWebinarAsync` accepts optional `registration` and `notify` (default false).
+- File uploads: `MeetHourFile` (`FromPath`, `FromBytes`, `FromStream`); file fields also accept a path, `FileInfo`, `Stream` or `byte[]`. With a file present the request is `multipart/form-data`, with other fields as form fields in bracket notation.
+- Text responses: `ExportRegistrantsAsync` returns the CSV as a `string`; `MeetHourClient.SendTextAsync` for any text endpoint. Errors still throw `MeetHourApiException`.
+- `EndpointDefinition` gains `Multipart`, `TextResponse` and `Pending`.
 
 ### Removed
 - Visitors mode on meetings: `enable_visitors_mode`, `visitors_toggle_mode` and `visitors_auto_promote` are no longer listed for schedule meeting and edit meeting (as top-level fields, `meeting_settings` keys or `options[]` entries). The API accepts and ignores them, so existing code that still sends them keeps working. No 1.0 `Type` class had these fields, so no public signature changed. `allow_join_before_host` and webinar `setup.visitors` are unchanged.

@@ -663,6 +663,84 @@ namespace MeetHour
         public Task<JsonElement> ListRegistrantsAsync(object? body, CancellationToken cancellationToken = default)
             => Webinars.ListRegistrantsAsync(body, cancellationToken);
 
+        /// <summary>POST webinar/registration/view. Required: none.</summary>
+        /// <param name="body">Dictionary, JsonObject, anonymous object or request record. Extra keys are sent as given.</param>
+        /// <param name="cancellationToken">Cancels the request.</param>
+        public Task<JsonElement> ViewRegistrationAsync(object? body = null, CancellationToken cancellationToken = default)
+            => Webinars.ViewRegistrationAsync(body, cancellationToken);
+
+        /// <summary>POST webinar/registration/update. Required: none. File field(s): banner (MeetHourFile, file path, FileInfo, Stream or byte[]); with a file the request is sent as multipart/form-data.</summary>
+        /// <param name="body">Dictionary, JsonObject, anonymous object or request record. Extra keys are sent as given.</param>
+        /// <param name="cancellationToken">Cancels the request.</param>
+        public Task<JsonElement> UpdateRegistrationAsync(object? body = null, CancellationToken cancellationToken = default)
+            => Webinars.UpdateRegistrationAsync(body, cancellationToken);
+
+        /// <summary>POST webinar/registration/media. Required: kind, file. File field(s): file (MeetHourFile, file path, FileInfo, Stream or byte[]); with a file the request is sent as multipart/form-data.</summary>
+        /// <param name="body">Dictionary, JsonObject, anonymous object or request record. Extra keys are sent as given.</param>
+        /// <param name="cancellationToken">Cancels the request.</param>
+        public Task<JsonElement> UploadRegistrationMediaAsync(object? body, CancellationToken cancellationToken = default)
+            => Webinars.UploadRegistrationMediaAsync(body, cancellationToken);
+
+        /// <summary>POST webinar/registrants/view. Required: none.</summary>
+        /// <param name="body">Dictionary, JsonObject, anonymous object or request record. Extra keys are sent as given.</param>
+        /// <param name="cancellationToken">Cancels the request.</param>
+        public Task<JsonElement> ViewRegistrantAsync(object? body = null, CancellationToken cancellationToken = default)
+            => Webinars.ViewRegistrantAsync(body, cancellationToken);
+
+        /// <summary>POST webinar/registrants/delete. Required: none.</summary>
+        /// <param name="body">Dictionary, JsonObject, anonymous object or request record. Extra keys are sent as given.</param>
+        /// <param name="cancellationToken">Cancels the request.</param>
+        public Task<JsonElement> DeleteRegistrantsAsync(object? body = null, CancellationToken cancellationToken = default)
+            => Webinars.DeleteRegistrantsAsync(body, cancellationToken);
+
+        /// <summary>POST webinar/registrants/resend. Required: none.</summary>
+        /// <param name="body">Dictionary, JsonObject, anonymous object or request record. Extra keys are sent as given.</param>
+        /// <param name="cancellationToken">Cancels the request.</param>
+        public Task<JsonElement> ResendRegistrantEmailAsync(object? body = null, CancellationToken cancellationToken = default)
+            => Webinars.ResendRegistrantEmailAsync(body, cancellationToken);
+
+        /// <summary>POST webinar/registrants/import. Required: none.</summary>
+        /// <param name="body">Dictionary, JsonObject, anonymous object or request record. Extra keys are sent as given.</param>
+        /// <param name="cancellationToken">Cancels the request.</param>
+        public Task<JsonElement> ImportRegistrantsAsync(object? body = null, CancellationToken cancellationToken = default)
+            => Webinars.ImportRegistrantsAsync(body, cancellationToken);
+
+        /// <summary>POST webinar/registrants/export. Required: none. Returns the response body as text (CSV), not JSON.</summary>
+        /// <param name="body">Dictionary, JsonObject, anonymous object or request record. Extra keys are sent as given.</param>
+        /// <param name="cancellationToken">Cancels the request.</param>
+        public Task<string> ExportRegistrantsAsync(object? body = null, CancellationToken cancellationToken = default)
+            => Webinars.ExportRegistrantsAsync(body, cancellationToken);
+
+        /// <summary>POST webinar/payments/list. Required: none.</summary>
+        /// <param name="body">Dictionary, JsonObject, anonymous object or request record. Extra keys are sent as given.</param>
+        /// <param name="cancellationToken">Cancels the request.</param>
+        public Task<JsonElement> ListWebinarPaymentsAsync(object? body = null, CancellationToken cancellationToken = default)
+            => Webinars.ListWebinarPaymentsAsync(body, cancellationToken);
+
+        /// <summary>POST webinar/participants/list. Required: none. Available once portal PR #1581 is deployed on the server.</summary>
+        /// <param name="body">Dictionary, JsonObject, anonymous object or request record. Extra keys are sent as given.</param>
+        /// <param name="cancellationToken">Cancels the request.</param>
+        public Task<JsonElement> ListParticipantsAsync(object? body = null, CancellationToken cancellationToken = default)
+            => Webinars.ListParticipantsAsync(body, cancellationToken);
+
+        /// <summary>POST webinar/participants/add. Required: name, role. Available once portal PR #1581 is deployed on the server.</summary>
+        /// <param name="body">Dictionary, JsonObject, anonymous object or request record. Extra keys are sent as given.</param>
+        /// <param name="cancellationToken">Cancels the request.</param>
+        public Task<JsonElement> AddParticipantAsync(object? body, CancellationToken cancellationToken = default)
+            => Webinars.AddParticipantAsync(body, cancellationToken);
+
+        /// <summary>POST webinar/participants/update. Required: none. Available once portal PR #1581 is deployed on the server.</summary>
+        /// <param name="body">Dictionary, JsonObject, anonymous object or request record. Extra keys are sent as given.</param>
+        /// <param name="cancellationToken">Cancels the request.</param>
+        public Task<JsonElement> UpdateParticipantAsync(object? body = null, CancellationToken cancellationToken = default)
+            => Webinars.UpdateParticipantAsync(body, cancellationToken);
+
+        /// <summary>POST webinar/participants/remove. Required: none. Available once portal PR #1581 is deployed on the server.</summary>
+        /// <param name="body">Dictionary, JsonObject, anonymous object or request record. Extra keys are sent as given.</param>
+        /// <param name="cancellationToken">Cancels the request.</param>
+        public Task<JsonElement> RemoveParticipantAsync(object? body = null, CancellationToken cancellationToken = default)
+            => Webinars.RemoveParticipantAsync(body, cancellationToken);
+
         /// <summary>POST api/v1.3/customer/meeting_analytics. Required: meeting_id.</summary>
         /// <param name="body">Dictionary, JsonObject, anonymous object or request record. Extra keys are sent as given.</param>
         /// <param name="cancellationToken">Cancels the request.</param>
