@@ -1,0 +1,30 @@
+# Changelog
+
+## 1.1.0 - 2026-12-22
+
+### Added
+- `MeetHourClient`: covers all 111 public v1.2 endpoints, grouped by module (`client.Meetings`, `client.Contacts`, `client.Webinars`, …) and also available flat on the client. Every method is `…Async`, takes a `CancellationToken` and returns the decoded `JsonElement`.
+- `MeetHourClientOptions`: `BaseUrl`, `ApiVersion`, `Timeout`, `AccessToken`, `ClientId`, `ClientSecret`, `RefreshToken`, `AutoRefresh`. All state is per client instance.
+- Constructors that take an `HttpClient`, for `IHttpClientFactory` and tests.
+- Login and refresh store the returned tokens on the client; `TokensUpdated` event.
+- One automatic token refresh and retry on HTTP 401 when a refresh token and client credentials are available.
+- Required-field check before sending (`MeetHourValidationException`); unknown keys are passed through.
+- `MeetHourApiException` (`Status`, `Code`, `Message`, `Errors`, `Body`) for HTTP ≥ 400 and for `"success": false`; `MeetHourNetworkException` for transport failures and timeouts.
+- New endpoint modules: account, analytics, hosts, notifications, storage, subscriptions, utility, webinars, plus the missing auth, meetings, contacts and recordings endpoints.
+- Forgot password: `Auth.ForgotPasswordAsync` posts to `/api/v1.2/forgotpassword`.
+- `MeetHourWebhooks.VerifySignature`, `ComputeSignature`, `ParseEvent` and `ConstructEvent` (HMAC-SHA256 of the raw body, `X-Signature` header, constant-time comparison).
+- `spec/endpoints.json` and a test that fails when an endpoint has no SDK method.
+- xUnit test project with mocked HTTP tests and an opt-in live smoke test.
+
+### Changed
+- Targets `net8.0` and `netstandard2.0` (was `net7.0`).
+- `MHApiService` is marked `[Obsolete]` but keeps working; its base URL and API version are now per instance, and it accepts an `HttpClient`.
+- `MHApiService` no longer prints the schedule-meeting request body to the console.
+- The contact search URL in `MHApiService` now includes `/api/v1.2/`.
+- `meethour.webhook.WebhookHandler` reads the `X-Signature` header (the old `HTTP_MEETHOUR_SIGNATURE` key still works) and compares in constant time.
+
+### Fixed
+- `meethour.webhook.WebhookHandler` rejected every valid event as "Event type missing" because `event_type` was read as a string from a `JsonElement`.
+
+## 1.0.1
+- Initial NuGet release.

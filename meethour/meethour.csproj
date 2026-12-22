@@ -1,19 +1,36 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net7.0</TargetFramework>
+    <TargetFrameworks>net8.0;netstandard2.0</TargetFrameworks>
+    <LangVersion>latest</LangVersion>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <Version>1.0.1</Version>
+    <Version>1.1.0</Version>
+    <PackageId>meethour</PackageId>
     <Authors>MeetHourDOTNETSDK</Authors>
-    <Description>Meet Hour DOT NET SDK. Meet Hour application offer HD Quality Video Conference. Visit https://meethour.io</Description>
+    <Description>Meet Hour .NET SDK for the Meet Hour REST API v1.2: meetings, webinars, contacts, hosts, recordings, analytics, subscriptions and webhooks. Meet Hour offers HD quality video conferencing. Visit https://meethour.io</Description>
     <PackageProjectUrl>https://github.com/v-empower/MeetHour-DOTNET-SDK</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/v-empower/MeetHour-DOTNET-SDK</RepositoryUrl>
+    <PackageTags>meethour;video;conference;meeting;webinar;sdk;api</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- The 1.0 Type classes and the obsolete MHApiService predate nullable annotations and XML docs. -->
+    <NoWarn>$(NoWarn);CS1591;CS0618;CS8618;CS8625;CS8603;CS8600;CS8602;CS8604;CS8632</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- The 1.0 sample program is documentation, not part of the library. -->
+    <Compile Remove="Test\**" />
+    <None Include="Test\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
-      <None Include="..\README.md" Pack="true" PackagePath="\"/>
+    <None Include="..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0'">
+    <PackageReference Include="System.Text.Json" Version="8.0.5" />
   </ItemGroup>
 
 </Project>

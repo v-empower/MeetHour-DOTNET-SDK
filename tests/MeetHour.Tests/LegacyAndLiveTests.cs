@@ -1,0 +1,103 @@
+using System.Net;
+using System.Text.Json;
+using Xunit;
+
+namespace MeetHour.Tests;
+
+public class LegacyServiceTests
+{
+    [Fact]
+    public async Task MHApiService_still_logs_in_and_calls_endpoints()
+    {
+        var handler = new MockHandler();
+        handler.Respond(HttpStatusCode.OK, "{\"access_token\":\"AT\"}")
+               .Respond(HttpStatusCode.OK, "{\"success\":true}");
+        var service = new MHApiService(new HttpClient(handler));
+
+        var login = await service.Login<Login>(new Login("cid", "secret", "password", "u@example.com", "pw"));
+        await service.ViewMeeting<JsonElement>("AT", new ViewMeeting("MID"));
+
+        Assert.Equal("AT", login.access_token);
+        Assert.Equal("https://api.meethour.io/oauth/token", handler.Requests[0].Url);
+        Assert.Equal("https://api.meethour.io/api/v1.2/meeting/viewmeeting", handler.Requests[1].Url);
+        Assert.Equal("Bearer AT", handler.Requests[1].Authorization);
+    }
+
+    [Fact]
+    public async Task MHApiService_base_url_is_per_instance()
+    {
+        var handler = new MockHandler();
+        var service = new MHApiService(new HttpClient(handler), "https://staging.example.com/", "v1.2");
+        await service.UpcomingMeetings<JsonElement>("t", new UpcomingMeetings());
+        Assert.Equal("https://staging.example.com/api/v1.2/meeting/upcomingmeetings", handler.Requests[0].Url);
+    }
+}
+
+/// <summary>
+/// Runs only when MEETHOUR_CLIENT_ID, MEETHOUR_CLIENT_SECRET, MEETHOUR_USERNAME and MEETHOUR_PASSWORD are set
+/// (environment or an uncommitted .env at the repo root). MEETHOUR_BASE_URL is optional.
+/// </summary>
+public sealed class LiveFactAttribute : FactAttribute
+{
+    public LiveFactAttribute()
+    {
+        if (!LiveEnv.Available) Skip = "Live smoke test: set MEETHOUR_CLIENT_ID, MEETHOUR_CLIENT_SECRET, MEETHOUR_USERNAME, MEETHOUR_PASSWORD to run.";
+    }
+}
+
+public static class LiveEnv
+{
+    private static readonly Dictionary<string, string> DotEnv = LoadDotEnv();
+
+    public static string? Get(string name)
+    {
+        var v = Environment.GetEnvironmentVariable(name);
+        if (!string.IsNullOrEmpty(v)) return v;
+        return DotEnv.TryGetValue(name, out var d) && d.Length > 0 ? d : null;
+    }
+
+    public static bool Available =>
+        new[] { "MEETHOUR_CLIENT_ID", "MEETHOUR_CLIENT_SECRET", "MEETHOUR_USERNAME", "MEETHOUR_PASSWORD" }.All(n => Get(n) != null);
+
+    private static Dictionary<string, string> LoadDotEnv()
+    {
+        var result = new Dictionary<string, string>();
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "meethour.sln"))) dir = dir.Parent;
+        var file = dir == null ? null : Path.Combine(dir.FullName, ".env");
+        if (file == null || !File.Exists(file)) return result;
+        foreach (var raw in File.ReadAllLines(file))
+        {
+            var line = raw.Trim();
+            if (line.Length == 0 || line.StartsWith('#')) continue;
+            var eq = line.IndexOf('=');
+            if (eq <= 0) continue;
+            result[line[..eq].Trim()] = line[(eq + 1)..].Trim().Trim('"', '\'');
+        }
+        return result;
+    }
+}
+
+public class LiveSmokeTests
+{
+    [LiveFact]
+    public async Task Login_and_read_only_calls_work_against_the_api()
+    {
+        using var client = new MeetHourClient(new MeetHourClientOptions
+        {
+            BaseUrl = LiveEnv.Get("MEETHOUR_BASE_URL") ?? MeetHourClientOptions.DefaultBaseUrl,
+            ClientId = LiveEnv.Get("MEETHOUR_CLIENT_ID"),
+            ClientSecret = LiveEnv.Get("MEETHOUR_CLIENT_SECRET"),
+        });
+
+        var token = await client.LoginAsync(LiveEnv.Get("MEETHOUR_USERNAME")!, LiveEnv.Get("MEETHOUR_PASSWORD")!);
+        Assert.False(string.IsNullOrEmpty(client.AccessToken));
+        Assert.Equal(JsonValueKind.Object, token.ValueKind);
+
+        var timezones = await client.Utility.GetTimezonesAsync();
+        Assert.Equal(JsonValueKind.Object, timezones.ValueKind);
+
+        var upcoming = await client.Meetings.UpcomingMeetingsAsync(new { limit = 1, page = 1 });
+        Assert.Equal(JsonValueKind.Object, upcoming.ValueKind);
+    }
+}

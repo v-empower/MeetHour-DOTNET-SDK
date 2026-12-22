@@ -5,17 +5,26 @@ using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 
+/// <summary>
+/// The original 1.0 service. It keeps working, but new code should use <see cref="MeetHour.MeetHourClient"/>,
+/// which covers every public endpoint, throws typed errors and refreshes tokens.
+/// </summary>
+[Obsolete("Use MeetHour.MeetHourClient. MHApiService is kept for existing code and covers only the 1.0 endpoints.")]
 public class MHApiService
 {
-    private const string BASE_URL = "https://api.meethour.io";
-    private const string API_VERSION = "v1.2";
+    private readonly string BASE_URL;
+    private readonly string API_VERSION;
 
     private readonly HttpClient httpClient;
 
-    public MHApiService()
+    public MHApiService() : this(new HttpClient()) { }
+
+    /// <summary>Uses the given HttpClient (e.g. from IHttpClientFactory) and, optionally, another host or API version.</summary>
+    public MHApiService(HttpClient client, string baseUrl = MeetHour.MeetHourClientOptions.DefaultBaseUrl, string apiVersion = MeetHour.MeetHourClientOptions.DefaultApiVersion)
     {
-        httpClient = new HttpClient();
-        httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+        httpClient = client ?? throw new ArgumentNullException(nameof(client));
+        BASE_URL = (string.IsNullOrWhiteSpace(baseUrl) ? MeetHour.MeetHourClientOptions.DefaultBaseUrl : baseUrl).TrimEnd('/');
+        API_VERSION = string.IsNullOrWhiteSpace(apiVersion) ? MeetHour.MeetHourClientOptions.DefaultApiVersion : apiVersion.Trim('/');
     }
 
     private string GetApiEndpointUrl(string endpoint)
@@ -58,7 +67,7 @@ public class MHApiService
             case "refresh_token":
                 return $"{base_url}/oauth/token";
             case "ContactSearch":
-                return $"{base_url}/meeting/getContactSearch";
+                return $"{base_url}/api/{version}/meeting/getContactSearch";
             default:
                 throw new ArgumentException("Invalid endpoint");
         }
@@ -100,6 +109,7 @@ public class MHApiService
         try
         {
             HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, constructedUrl);
+            request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
             request.Content = new StringContent(System.Text.Json.JsonSerializer.Serialize(body), Encoding.UTF8, "application/json");
             if (!string.IsNullOrEmpty(token))
             {
@@ -165,7 +175,6 @@ public class MHApiService
     public async Task<T> ScheduleMeeting<T>(string token, ScheduleMeeting scheduleMeetingObject)
     {
         object body = scheduleMeetingObject.Prepare();
-        Console.WriteLine($"ScheduleMeeting body value: {body}");
         return await PostFetch<T>(token, "schedule_meeting", body);
     }
 
