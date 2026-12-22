@@ -159,7 +159,7 @@ A supplied `HttpClient` is never disposed or reconfigured by the SDK.
 
 | Exception | When | Useful members |
 |---|---|---|
-| `MeetHourApiException` | HTTP status ≥ 400, or HTTP 2xx with `"success": false` | `Status`, `Code`, `Message`, `Errors`, `Body` |
+| `MeetHourApiException` | HTTP status ≥ 400, HTTP 2xx with `"success": false`, or a login/refresh response without an `access_token` (wrong credentials come back as HTTP 200 with `"error": "invalid_grant"`) | `Status`, `Code`, `Message`, `Errors`, `Body` |
 | `MeetHourNetworkException` | No response: DNS/connection/TLS failure or timeout | `InnerException` |
 | `MeetHourValidationException` | Required fields missing, before sending | `Endpoint`, `MissingFields` |
 | `OperationCanceledException` | Your `CancellationToken` was cancelled | |
@@ -367,6 +367,8 @@ All 101 public v1.2 endpoints. Endpoints used only by Meet Hour's own apps and c
 | `WebinarTokenAsync` | POST | `/api/v1.2/webinar/token` | `room` |
 | `CreateRegistrantAsync` | POST | `/api/v1.2/webinar/registrants/create` | `room`, `email`, `first_name` |
 | `ListRegistrantsAsync` | POST | `/api/v1.2/webinar/registrants/list` | `room` |
+
+`GetTimezonesAsync` and `GetCountriesAsync` need the access token, so log in first. For `AddContactsToGroupAsync` and `RemoveContactsFromGroupAsync`, `contact_id` is an array or list of contact IDs (`contact_id = new[] { 11, 12 }`); a single ID is wrapped into an array.
 
 Anything not listed can be called with `client.SendAsync(HttpMethod.Post, "path/under/api/v1.2", body)`.
 

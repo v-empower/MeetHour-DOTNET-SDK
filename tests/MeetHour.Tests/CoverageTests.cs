@@ -50,6 +50,8 @@ public class CoverageTests
     {
         var e = Spec.Get(name);
         var (client, handler) = Clients.Create();
+        // Token endpoints must answer with an access_token, or the SDK treats the call as failed.
+        handler.Respond(System.Net.HttpStatusCode.OK, "{\"success\":true,\"access_token\":\"at\"}");
 
         var body = new Dictionary<string, object?> { ["extra_key"] = "kept" };
         foreach (var field in Spec.Strings(e, "required")) body[field] = "v-" + field;
@@ -76,7 +78,14 @@ public class CoverageTests
             Assert.Equal(expectedUrl, req.Url);
             var sent = JsonNode.Parse(req.Body!)!.AsObject();
             Assert.Equal("kept", (string?)sent["extra_key"]);
-            foreach (var field in Spec.Strings(e, "required")) Assert.Equal("v-" + field, (string?)sent[field]);
+            foreach (var field in Spec.Strings(e, "required"))
+            {
+                var value = sent[field];
+                // contact_id on the multiple-contacts group endpoints is always sent as an array.
+                if ((name == "addContactsToGroup" || name == "removeContactsFromGroup") && field == "contact_id")
+                    value = Assert.Single(value!.AsArray());
+                Assert.Equal("v-" + field, (string?)value);
+            }
         }
 
         if (e.GetProperty("auth").GetBoolean()) Assert.Equal("Bearer token-1", req.Authorization);

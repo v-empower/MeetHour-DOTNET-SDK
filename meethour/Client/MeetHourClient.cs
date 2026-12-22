@@ -157,7 +157,7 @@ namespace MeetHour
             }
 
             var result = ParseResponse(status, text);
-            AfterResponse(endpoint, result);
+            AfterResponse(endpoint, result, status, text);
             return result;
         }
 
@@ -194,6 +194,13 @@ namespace MeetHour
 
         private void ApplyDefaults(EndpointDefinition endpoint, JsonObject payload)
         {
+            if (endpoint.Module == "contacts" && (endpoint.Name == "addContactsToGroup" || endpoint.Name == "removeContactsFromGroup"))
+            {
+                // contact_id is an array of contact ids; a single id is wrapped for compatibility.
+                if (payload.TryGetPropertyValue("contact_id", out var ids) && ids != null && !(ids is JsonArray))
+                    payload["contact_id"] = new JsonArray(JsonNode.Parse(ids.ToJsonString()));
+                return;
+            }
             if (endpoint.Module != "auth") return;
             switch (endpoint.Name)
             {
@@ -215,11 +222,25 @@ namespace MeetHour
             }
         }
 
-        private void AfterResponse(EndpointDefinition endpoint, JsonElement result)
+        private void AfterResponse(EndpointDefinition endpoint, JsonElement result, int status, string text)
         {
             if (endpoint.Module != "auth" || (endpoint.Name != "login" && endpoint.Name != "refreshToken")) return;
-            if (result.ValueKind != JsonValueKind.Object) return;
-            if (!result.TryGetProperty("access_token", out var at) || at.ValueKind != JsonValueKind.String) return;
+
+            // oauth/token answers wrong credentials with HTTP 200 and {"error": "invalid_grant", ...}:
+            // a token response without an access token is a failure, whatever the status.
+            if (result.ValueKind != JsonValueKind.Object
+                || !result.TryGetProperty("access_token", out var at)
+                || at.ValueKind != JsonValueKind.String
+                || string.IsNullOrEmpty(at.GetString()))
+            {
+                var obj = result.ValueKind == JsonValueKind.Object ? result : (JsonElement?)null;
+                var message = obj is JsonElement o
+                    ? StringOf(o, "error_description") ?? StringOf(o, "message") ?? StringOf(o, "error")
+                    : null;
+                var code = obj is JsonElement o2 ? StringOf(o2, "code") ?? StringOf(o2, "error") : null;
+                JsonElement? errors = obj is JsonElement o3 && o3.TryGetProperty("errors", out var e) && e.ValueKind != JsonValueKind.Null ? e.Clone() : (JsonElement?)null;
+                throw new MeetHourApiException(status, message ?? "Token response has no access_token.", code, errors, text);
+            }
 
             AccessToken = at.GetString();
             if (result.TryGetProperty("refresh_token", out var rt) && rt.ValueKind == JsonValueKind.String)

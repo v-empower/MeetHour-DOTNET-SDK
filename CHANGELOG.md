@@ -30,5 +30,10 @@
 ### Fixed
 - `meethour.webhook.WebhookHandler` rejected every valid event as "Event type missing" because `event_type` was read as a string from a `JsonElement`.
 
+### Fixed (found while building the examples)
+- `GetTimezonesAsync` and `GetCountriesAsync` send the access token; the API answers 401 without it.
+- `LoginAsync` and `RefreshTokenAsync` throw `MeetHourApiException` when the response has no `access_token`. Wrong credentials come back as HTTP 200 with `"error": "invalid_grant"`; the exception keeps that status, takes its message from `error_description`, `message` or `error`, and the client's tokens are left unchanged.
+- `AddContactsToGroupAsync` and `RemoveContactsFromGroupAsync` send `contact_id` as an array; a single ID is wrapped for compatibility.
+
 ## 1.0.1
 - Initial NuGet release.

@@ -19,9 +19,9 @@ namespace MeetHour
         /// <summary>GET userdetails</summary>
         public static readonly EndpointDefinition GetUserDetailsFromToken = new EndpointDefinition("account", "getUserDetailsFromToken", "GET", "userdetails", true, true, System.Array.Empty<string>(), System.Array.Empty<string>());
         /// <summary>POST getCountrylist</summary>
-        public static readonly EndpointDefinition GetCountries = new EndpointDefinition("utility", "getCountries", "POST", "getCountrylist", true, false, System.Array.Empty<string>(), System.Array.Empty<string>());
+        public static readonly EndpointDefinition GetCountries = new EndpointDefinition("utility", "getCountries", "POST", "getCountrylist", true, true, System.Array.Empty<string>(), System.Array.Empty<string>());
         /// <summary>POST getTimezone</summary>
-        public static readonly EndpointDefinition GetTimezones = new EndpointDefinition("utility", "getTimezones", "POST", "getTimezone", true, false, System.Array.Empty<string>(), System.Array.Empty<string>());
+        public static readonly EndpointDefinition GetTimezones = new EndpointDefinition("utility", "getTimezones", "POST", "getTimezone", true, true, System.Array.Empty<string>(), System.Array.Empty<string>());
         /// <summary>POST customer/dashboard</summary>
         public static readonly EndpointDefinition GetDashboard = new EndpointDefinition("account", "getDashboard", "POST", "customer/dashboard", true, true, System.Array.Empty<string>(), new[] { "filter_by_subscription_id", "isEmailVerified", "isEnabledForEmailVerification", "isEnabledForSmsVerification", "isEnabledForVerification", "isSMSVerified", "isSkipEnabledForEmailVerification", "isSkipEnabledForSmsVerification", "isSkipEnabledForVerification", "max_livestreams_allowed", "notifications_count", "personal_meeting", "summary_report", "total_user_contacts", "total_user_recordings" });
         /// <summary>POST customer/changepassword</summary>
