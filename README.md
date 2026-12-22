@@ -33,16 +33,24 @@ Meet Hour is 100% free video conference solution with End to End Encrypted and m
 
 # MeetHour SDK Implementation - Steps
 
-1. SDK Example Link - need to add sdk github link
+1. SDK Example Link - https://github.com/v-empower/MeetHour-Web-MobileSDKs/tree/master/Web/Dotnet/Asp
 2. API Documentation Link - https://docs.v-empower.com/docs/MeetHour-API/
 
 ### Steps to run the Example
 
-1. Go to meethour.io and signup for Developer or Higher plan. Currently we offer 28 days free trial. 
+1. Go to meethour.io and signup for Developer or Higher plan. The API trial is 2 days without a card, or 5 days if you add a card.
 2. Go to the dashboard and then click on developers menu. 
 3. Later go to constants.php and enter all the credentials of database and Meet Hour credentials as well. 
 4. On Home page Click on Get Access Token 
 5. Then Try Schedule a Meeting & Join Meeting. 
+
+### Install
+
+```
+dotnet add package meethour
+```
+
+The package targets .NET 7 and later and uses System.Text.Json (no Newtonsoft.Json needed).
 
 ### Usage
 
@@ -189,7 +197,7 @@ Important points:
         //need to change the values
         var addContactObject = new AddContact("EMAIL","Fristname","lastname","phone","country_code ","Image","1");
         var addContactresponse = await apiService.AddContact<AddContacResponse>(token, addContactObject);
-        if (addContactresponse.success == "true")
+        if (addContactresponse.success)
             Console.WriteLine($"AddContact Success Response value: data: {addContactresponse.data}");
         else
             Console.WriteLine($"AddContact Error Response Code:{addContactresponse.code} and Message: {addContactresponse.message}");
@@ -239,7 +247,7 @@ Important points:
         using static EditContact;
 
         //need to change the values
-        var editContactObject = new EditContact("id","country_code ", "EMAIL","Fristname","lastname","phone","Image","1");
+        var editContactObject = new EditContact("CONTACT_ID", "COUNTRY_CODE", "EMAIL", "FIRSTNAME", "LASTNAME", true, "PHONE", null); // true = show in the portal
         var editContactResponse = await apiService.EditContact<EditContactResponse>(token, editContactObject);
         if (editContactResponse.success == true)
             Console.WriteLine($"Edit Contact Success Response value: data: {editContactResponse.data}");
@@ -273,7 +281,7 @@ Important points:
         using System.Threading.Tasks;
         using static ArchiveMeetings;
 
-        var archiveMeetingsObject = new ArchiveMeetings(Id);
+        var archiveMeetingsObject = new ArchiveMeetings("MEETING_ID"); // the meeting's meeting_id
         var archiveMeetingsResponse = await apiService.ArchiveMeetings<ArchiveMeetingsResponse>(token, archiveMeetingsObject);
         if (archiveMeetingsResponse.success == true)
             Console.WriteLine($"Archive Meetings Success Response value: Message: {archiveMeetingsResponse.message}");
@@ -367,4 +375,29 @@ Important points:
 
     ```
 
+### Webhooks
 
+Meet Hour signs each webhook with HMAC-SHA256 of the raw body, using your signing secret, and sends
+it in the `X-Signature` header. Pass the raw body and the request headers to `WebhookHandler`:
+
+```
+    using meethour.webhook;
+
+    var handler = new WebhookHandler("SIGNING_SECRET"); // from https://portal.meethour.io/customer/webhooksettings
+
+    // ASP.NET Core minimal API
+    app.MapPost("/webhooks", async (HttpRequest request) =>
+    {
+        using var reader = new StreamReader(request.Body);
+        var body = await reader.ReadToEndAsync();
+        var headers = request.Headers.ToDictionary(h => h.Key, h => h.Value.ToString());
+        var result = handler.HandleRequest(body, headers);
+        return Results.Json(result, statusCode: (int)result["code"]);
+    });
+```
+
+### Tests
+
+```
+dotnet test meethour.Tests
+```
