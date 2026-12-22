@@ -14,7 +14,7 @@ public class WebhookTests
     public void Signature_is_lowercase_hex_hmac_sha256()
     {
         using var hmac = new System.Security.Cryptography.HMACSHA256(System.Text.Encoding.UTF8.GetBytes(Secret));
-        var expected = Convert.ToHexString(hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(Body))).ToLowerInvariant();
+        var expected = BitConverter.ToString(hmac.ComputeHash(System.Text.Encoding.UTF8.GetBytes(Body))).Replace("-", "").ToLowerInvariant();
         Assert.Equal(expected, Signature);
         Assert.Equal(64, Signature.Length);
     }

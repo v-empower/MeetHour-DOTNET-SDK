@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using Xunit;
 
 namespace MeetHour.Tests;
@@ -21,6 +22,38 @@ public class LegacyServiceTests
         Assert.Equal("https://api.meethour.io/oauth/token", handler.Requests[0].Url);
         Assert.Equal("https://api.meethour.io/api/v1.2/meeting/viewmeeting", handler.Requests[1].Url);
         Assert.Equal("Bearer AT", handler.Requests[1].Authorization);
+    }
+
+    [Fact]
+    public async Task WeeklyWeekDaysList_is_sent_as_an_array_and_wins_over_the_int()
+    {
+        var handler = new MockHandler();
+        var service = new MHApiService(new HttpClient(handler));
+
+        var schedule = new ScheduleMeeting("Weekly", "1234", "UTC", "24-12-2026", "10:00", "AM", 1, true, "Local", durationHr: 1, durationMin: 0, weeklyWeekDays: 3)
+        {
+            WeeklyWeekDaysList = new[] { 2, 4 },
+        };
+        await service.ScheduleMeeting<JsonElement>("t", schedule);
+        var edit = new EditMeeting("MID") { WeeklyWeekDaysList = new[] { 6 } };
+        await service.EditMeeting<JsonElement>("t", edit);
+
+        var sentSchedule = JsonNode.Parse(handler.Requests[0].Body!)!["weeklyWeekDays"]!.AsArray();
+        Assert.Equal(new[] { 2, 4 }, sentSchedule.Select(n => (int)n!).ToArray());
+        Assert.Equal(6, (int)JsonNode.Parse(handler.Requests[1].Body!)!["weeklyWeekDays"]![0]!);
+
+        // The new client sends the same body from Prepare().
+        var (client, h2) = Clients.Create();
+        await client.Meetings.ScheduleMeetingAsync(schedule.Prepare());
+        Assert.Equal(2, JsonNode.Parse(h2.Requests[0].Body!)!["weeklyWeekDays"]!.AsArray().Count);
+    }
+
+    [Fact]
+    public void WeeklyWeekDays_int_is_still_sent_when_no_list_is_set()
+    {
+        var schedule = new ScheduleMeeting("Weekly", "1234", "UTC", "24-12-2026", "10:00", "AM", 1, true, "Local", durationHr: 1, durationMin: 0, weeklyWeekDays: 3);
+        var json = JsonSerializer.Serialize(schedule.Prepare());
+        Assert.Equal(3, (int)JsonNode.Parse(json)!["weeklyWeekDays"]!);
     }
 
     [Fact]
@@ -69,10 +102,10 @@ public static class LiveEnv
         foreach (var raw in File.ReadAllLines(file))
         {
             var line = raw.Trim();
-            if (line.Length == 0 || line.StartsWith('#')) continue;
+            if (line.Length == 0 || line.StartsWith("#")) continue;
             var eq = line.IndexOf('=');
             if (eq <= 0) continue;
-            result[line[..eq].Trim()] = line[(eq + 1)..].Trim().Trim('"', '\'');
+            result[line.Substring(0, eq).Trim()] = line.Substring(eq + 1).Trim().Trim('"', '\'');
         }
         return result;
     }

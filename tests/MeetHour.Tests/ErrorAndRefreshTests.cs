@@ -10,7 +10,7 @@ public class ErrorTests
     public async Task Http_error_throws_api_exception_with_body_details()
     {
         var (client, handler) = Clients.Create();
-        handler.Respond(HttpStatusCode.UnprocessableEntity, "{\"success\":false,\"code\":422,\"message\":\"The meeting name field is required.\",\"errors\":{\"meeting_name\":[\"required\"]}}");
+        handler.Respond((HttpStatusCode)422, "{\"success\":false,\"code\":422,\"message\":\"The meeting name field is required.\",\"errors\":{\"meeting_name\":[\"required\"]}}");
 
         var ex = await Assert.ThrowsAsync<MeetHourApiException>(() => client.Meetings.ViewMeetingAsync(new { meeting_id = "x" }));
         Assert.Equal(422, ex.Status);

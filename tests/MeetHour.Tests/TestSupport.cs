@@ -28,7 +28,7 @@ public sealed class MockHandler : HttpMessageHandler
 
     protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
     {
-        var body = request.Content == null ? null : await request.Content.ReadAsStringAsync(cancellationToken);
+        var body = request.Content == null ? null : await request.Content.ReadAsStringAsync();
         Requests.Add(new CapturedRequest(
             request.Method,
             request.RequestUri!.ToString(),

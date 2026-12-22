@@ -30,6 +30,11 @@ public class ScheduleMeeting
     public string? RecurringType { get; set; }
     public int? RepeatInterval { get; set; }
     public int? WeeklyWeekDays { get; set; }
+    /// <summary>
+    /// Days for weekly recurrence, 1 = Sunday through 7 = Saturday, e.g. <c>new[] { 2, 4 }</c> for Monday and Wednesday.
+    /// The API expects an array; when this is set it is sent as <c>weeklyWeekDays</c> instead of <see cref="WeeklyWeekDays"/>.
+    /// </summary>
+    public int[]? WeeklyWeekDaysList { get; set; }
 
     public ScheduleMeeting(string meetingName,string passcode,string timezone,string meetingDate,string meetingTime,string meetingMeridiem,int sendCalendarInvite,bool isShowPortal, string defaultRecordingStorage, string? agenda = null, object? attend = null, int? durationHr = null,int? durationMin = null, int? enablePreRegistration = null, string? endBy = null, string? endDateTime = null, int? endTimes = null, object? groups = null, object? hostUsers = null, string? isRecurring = null, string? meetingAgenda = null, string? meetingTopic = null, string? monthlyBy = null, string? monthlyByDay = null, string? monthlyByWeekday = null, string? monthlyByWeekdayIndex = null, object? options = null, string? recurringType = null, int? repeatInterval = null, int? weeklyWeekDays = null)
     {
@@ -97,7 +102,7 @@ public class ScheduleMeeting
             options = Options,
             recurring_type = RecurringType,
             repeat_interval = RepeatInterval,
-            weeklyWeekDays = WeeklyWeekDays
+            weeklyWeekDays = WeeklyWeekDaysList != null ? (object)WeeklyWeekDaysList : WeeklyWeekDays
         };
     }
 }

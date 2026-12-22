@@ -28,7 +28,15 @@ Meet Hour is 100% free video conference solution with End to End Encrypted and m
 dotnet add package meethour --version 1.1.0
 ```
 
-NuGet: https://www.nuget.org/packages/meethour/ · Targets `net8.0` and `netstandard2.0` (works on .NET Framework 4.6.1+, .NET Core 2.0+ and .NET 5+).
+NuGet: https://www.nuget.org/packages/meethour/
+
+| Target | Used by |
+|---|---|
+| `net11.0` | .NET 11 (latest) and newer |
+| `net10.0` | .NET 10 (current LTS) |
+| `netstandard2.0` | .NET Framework 4.6.2+, .NET Core 2.0+, .NET 5–9, Mono, Unity and other older runtimes |
+
+CI runs the tests on .NET 11 and .NET 10 (Linux, Windows, macOS) and on .NET Framework 4.7.2 (Windows).
 
 API documentation: https://docs.v-empower.com/docs/MeetHour-API/
 
@@ -171,7 +179,7 @@ app.MapPost("/meethour/webhook", async (HttpRequest request) =>
 
 ## Endpoints
 
-All 111 public v1.2 endpoints. The list is generated from [`spec/endpoints.json`](spec/endpoints.json); a unit test fails if any entry has no SDK method.
+All 101 public v1.2 endpoints. Endpoints used only by Meet Hour's own apps and conference servers (registration, social login, verification codes, moderator options and similar) are private and not part of the SDK. The list is generated from [`spec/endpoints.json`](spec/endpoints.json); a unit test fails if any entry has no SDK method.
 
 #### Auth (`client.Auth`)
 
@@ -179,8 +187,6 @@ All 111 public v1.2 endpoints. The list is generated from [`spec/endpoints.json`
 |---|---|---|---|
 | `LoginAsync` | POST | `/oauth/token` | `client_id`, `client_secret`, `username`, `password` |
 | `RefreshTokenAsync` | POST | `/oauth/token` | `client_id`, `client_secret`, `refresh_token` |
-| `RegisterAsync` | POST | `/api/v1.2/register` | `country`, `country_code`, `email`, `mobile`, `name`, `password`, `timezone` |
-| `SocialLoginAsync` | POST | `/api/v1.2/social_login` | `device_token`, `device_type`, `email`, `login_by`, `name`, `social_unique_id` |
 | `ForgotPasswordAsync` | POST | `/api/v1.2/forgotpassword` | `client_id`, `client_secret`, `email` |
 
 #### Meetings (`client.Meetings`)
@@ -197,8 +203,6 @@ All 111 public v1.2 endpoints. The list is generated from [`spec/endpoints.json`
 | `ScheduleMeetingAsync` | POST | `/api/v1.2/meeting/schedulemeeting` | `duration_hr`, `duration_min`, `meeting_date`, `meeting_meridiem`, `meeting_name`, `meeting_time`, `passcode`, `timezone` |
 | `EditMeetingAsync` | POST | `/api/v1.2/meeting/editmeeting` | `duration_hr`, `duration_min`, `meeting_date`, `meeting_id`, `meeting_meridiem`, `meeting_time`, `timezone` |
 | `ViewMeetingAsync` | POST | `/api/v1.2/meeting/viewmeeting` | `meeting_id` |
-| `TotalParticipantsAsync` | POST | `/api/v1.2/meeting/totalparticipants` | — |
-| `ModeratorOptionsAsync` | POST | `/api/v1.2/meeting/moderatoroptions` | `meeting_id` |
 | `ArchiveMeetingAsync` | POST | `/api/v1.2/meeting/archivemeeting` | `id` |
 | `ArchivedMeetingsAsync` | POST | `/api/v1.2/meeting/archivmeetinglist` | — |
 | `EditPersonalMeetingAsync` | POST | `/api/v1.2/meeting/editpersonal_meeting` | `id`, `meeting_description`, `meeting_id`, `meeting_name`, `meeting_password` |
@@ -223,9 +227,6 @@ All 111 public v1.2 endpoints. The list is generated from [`spec/endpoints.json`
 | `ConvertToFreeAccountAsync` | POST | `/api/v1.2/customer/convert_to_free_account` | — |
 | `GetAvailableFeaturesAsync` | POST | `/api/v1.2/customer/available_features` | — |
 | `DeleteAccountAsync` | POST | `/api/v1.2/customer/delete_account` | `email` |
-| `SendEmailVerificationAsync` | POST | `/api/v1.2/customer/sendemailverification` | — |
-| `SendSmsVerificationCodeAsync` | POST | `/api/v1.2/customer/sendsmsverificationcode` | `country_code`, `mobile` |
-| `VerifySmsVerificationCodeAsync` | POST | `/api/v1.2/customer/verifysmsverificationcode` | `verification_code` |
 | `SaveLanguagePreferenceAsync` | POST | `/api/v1.2/customer/save_language_preference` | `language` |
 | `GetLanguagesAsync` | POST | `/api/v1.2/customer/getLanguages` | — |
 | `SaveVoiceClonePreferenceAsync` | POST | `/api/v1.2/customer/saveVoiceClonepreference` | `voiceClone` |
@@ -236,7 +237,6 @@ All 111 public v1.2 endpoints. The list is generated from [`spec/endpoints.json`
 |---|---|---|---|
 | `GetCountriesAsync` | POST | `/api/v1.2/getCountrylist` | — |
 | `GetTimezonesAsync` | POST | `/api/v1.2/getTimezone` | — |
-| `GetAllFeaturesAsync` | POST | `/api/v1.2/all-features` | — |
 
 #### Contacts (`client.Contacts`)
 
@@ -297,23 +297,10 @@ All 111 public v1.2 endpoints. The list is generated from [`spec/endpoints.json`
 | `MarkNotificationsReadAsync` | POST | `/api/v1.2/customer/notification_centre/read` | `ids` |
 | `RegisterDeviceAsync` | POST | `/api/v1.2/customer/notification_centre/device` | `token` |
 
-#### Recordings (`client.Recordings`)
-
-| Method | HTTP | Path | Required fields |
-|---|---|---|---|
-| `GetRecordingSettingsAsync` | POST | `/api/v1.2/customer/recordsettings` | `meeting_id` |
-| `ListRecordingsAsync` | POST | `/api/v1.2/customer/videorecordinglist` | — |
-| `DeleteRecordingAsync` | POST | `/api/v1.2/customer/deleterecording` | `recording_id` |
-| `GetRecordingAsync` | POST | `/api/v1.2/customer/getsinglerecording` | `recording_id` |
-| `ListTranscriptionsAsync` | POST | `/api/v1.2/customer/transcriptionslist` | — |
-| `ViewTranscriptionAsync` | POST | `/api/v1.2/customer/viewtranscription` | `transcription_id` |
-| `GetTranscriptionQuotaAsync` | POST | `/api/v1.2/customer/transcriptionquota` | — |
-
 #### Storage (`client.Storage`)
 
 | Method | HTTP | Path | Required fields |
 |---|---|---|---|
-| `GetLiveStreamSettingsAsync` | POST | `/api/v1.2/customer/livestreamsettings` | `meeting_id` |
 | `SaveLiveStreamSettingsAsync` | POST | `/api/v1.2/customer/savelivestreamsettings` | — |
 | `SaveDefaultLiveStreamSettingsAsync` | POST | `/api/v1.2/customer/default_livestream_settings` | — |
 | `SaveDropboxTokenAsync` | POST | `/api/v1.2/customer/savedropboxtoken` | `dropbox_token`, `expires`, `meeting_id`, `refresh_token` |
@@ -321,6 +308,17 @@ All 111 public v1.2 endpoints. The list is generated from [`spec/endpoints.json`
 | `SaveDefaultStorageAsync` | POST | `/api/v1.2/customer/save_default_storage` | `default_recording_storage` |
 | `OneDriveAuthAsync` | POST | `/api/v1.2/customer/onedriveauth` | `code`, `code_verifier`, `grant_type`, `redirect_uri`, `refresh_token` |
 | `LogoutCloudProvidersAsync` | POST | `/api/v1.2/customer/logoutCloudProviders` | `provider` |
+
+#### Recordings (`client.Recordings`)
+
+| Method | HTTP | Path | Required fields |
+|---|---|---|---|
+| `ListRecordingsAsync` | POST | `/api/v1.2/customer/videorecordinglist` | — |
+| `DeleteRecordingAsync` | POST | `/api/v1.2/customer/deleterecording` | `recording_id` |
+| `GetRecordingAsync` | POST | `/api/v1.2/customer/getsinglerecording` | `recording_id` |
+| `ListTranscriptionsAsync` | POST | `/api/v1.2/customer/transcriptionslist` | — |
+| `ViewTranscriptionAsync` | POST | `/api/v1.2/customer/viewtranscription` | `transcription_id` |
+| `GetTranscriptionQuotaAsync` | POST | `/api/v1.2/customer/transcriptionquota` | — |
 
 #### Analytics (`client.Analytics`)
 
@@ -344,7 +342,6 @@ All 111 public v1.2 endpoints. The list is generated from [`spec/endpoints.json`
 | `CreateRegistrantAsync` | POST | `/api/v1.2/webinar/registrants/create` | `room`, `email`, `first_name` |
 | `ListRegistrantsAsync` | POST | `/api/v1.2/webinar/registrants/list` | `room` |
 
-
 Anything not listed can be called with `client.SendAsync(HttpMethod.Post, "path/under/api/v1.2", body)`.
 
 ## Upgrading from 1.0
@@ -364,6 +361,17 @@ Anything not listed can be called with `client.SendAsync(HttpMethod.Post, "path/
 | `GenerateJwt<T>` | `Meetings.GenerateJwtAsync` |
 | `RecordingsList<T>` | `Recordings.ListRecordingsAsync` |
 
+To schedule a weekly meeting with the 1.0 types, set `WeeklyWeekDaysList` (1 = Sunday … 7 = Saturday); it is sent as the array the API expects and wins over the old `int` `WeeklyWeekDays`:
+
+```csharp
+var schedule = new ScheduleMeeting("Standup", "123456", "UTC", "24-12-2026", "10:00", "AM", 1, true, "Local",
+    durationHr: 0, durationMin: 30, isRecurring: "1", recurringType: "weekly", repeatInterval: 1,
+    endBy: "END_TIMES", endTimes: 10)
+{
+    WeeklyWeekDaysList = new[] { 2, 4 }, // Monday and Wednesday
+};
+```
+
 Differences: the new client throws `MeetHourApiException` instead of printing the error and returning `default`, and the token lives on the client instead of being passed to every call.
 
 ## Development
@@ -371,6 +379,8 @@ Differences: the new client throws `MeetHourApiException` instead of printing th
 ```bash
 dotnet test
 ```
+
+Building needs the .NET 11 SDK (it also builds the `net10.0` and `netstandard2.0` targets). On Windows the tests also run on .NET Framework 4.7.2; elsewhere you can compile that target with `dotnet build tests/MeetHour.Tests -p:IncludeNetFramework=true`.
 
 The live smoke test runs only when `MEETHOUR_CLIENT_ID`, `MEETHOUR_CLIENT_SECRET`, `MEETHOUR_USERNAME` and `MEETHOUR_PASSWORD` are set in the environment or in an uncommitted `.env` file at the repo root (`MEETHOUR_BASE_URL` is optional). It only logs in and reads data.
 

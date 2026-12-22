@@ -3,21 +3,24 @@
 ## 1.1.0 - 2026-12-22
 
 ### Added
-- `MeetHourClient`: covers all 111 public v1.2 endpoints, grouped by module (`client.Meetings`, `client.Contacts`, `client.Webinars`, …) and also available flat on the client. Every method is `…Async`, takes a `CancellationToken` and returns the decoded `JsonElement`.
+- `MeetHourClient`: covers all 101 public v1.2 endpoints, grouped by module (`client.Meetings`, `client.Contacts`, `client.Webinars`, …) and also available flat on the client. Every method is `…Async`, takes a `CancellationToken` and returns the decoded `JsonElement`.
 - `MeetHourClientOptions`: `BaseUrl`, `ApiVersion`, `Timeout`, `AccessToken`, `ClientId`, `ClientSecret`, `RefreshToken`, `AutoRefresh`. All state is per client instance.
 - Constructors that take an `HttpClient`, for `IHttpClientFactory` and tests.
 - Login and refresh store the returned tokens on the client; `TokensUpdated` event.
 - One automatic token refresh and retry on HTTP 401 when a refresh token and client credentials are available.
 - Required-field check before sending (`MeetHourValidationException`); unknown keys are passed through.
 - `MeetHourApiException` (`Status`, `Code`, `Message`, `Errors`, `Body`) for HTTP ≥ 400 and for `"success": false`; `MeetHourNetworkException` for transport failures and timeouts.
-- New endpoint modules: account, analytics, hosts, notifications, storage, subscriptions, utility, webinars, plus the missing auth, meetings, contacts and recordings endpoints.
+- New endpoint modules: account, analytics, hosts, notifications, storage, subscriptions, utility, webinars, plus the missing auth, meetings, contacts and recordings endpoints. Private endpoints used only by Meet Hour's own apps and conference servers are not included.
 - Forgot password: `Auth.ForgotPasswordAsync` posts to `/api/v1.2/forgotpassword`.
 - `MeetHourWebhooks.VerifySignature`, `ComputeSignature`, `ParseEvent` and `ConstructEvent` (HMAC-SHA256 of the raw body, `X-Signature` header, constant-time comparison).
 - `spec/endpoints.json` and a test that fails when an endpoint has no SDK method.
+- `WeeklyWeekDaysList` (`int[]`) on the 1.0 `ScheduleMeeting` and `EditMeeting` types, sent as the `weeklyWeekDays` array the API expects; it wins over the `int` `WeeklyWeekDays` when set.
 - xUnit test project with mocked HTTP tests and an opt-in live smoke test.
+- GitHub Actions matrix: .NET 11 and .NET 10 on Linux, .NET 11 on Windows and macOS, .NET Framework 4.7.2 on Windows, and a package check.
 
 ### Changed
-- Targets `net8.0` and `netstandard2.0` (was `net7.0`).
+- Targets `net11.0` (latest), `net10.0` (current LTS) and `netstandard2.0` for .NET Framework 4.6.2+ and older .NET Core (was `net7.0`).
+- Newtonsoft.Json 13.0.4; System.Text.Json 11.0.1 for the `netstandard2.0` target.
 - `MHApiService` is marked `[Obsolete]` but keeps working; its base URL and API version are now per instance, and it accepts an `HttpClient`.
 - `MHApiService` no longer prints the schedule-meeting request body to the console.
 - The contact search URL in `MHApiService` now includes `/api/v1.2/`.
