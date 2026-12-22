@@ -30,6 +30,9 @@
 ### Fixed
 - `meethour.webhook.WebhookHandler` rejected every valid event as "Event type missing" because `event_type` was read as a string from a `JsonElement`.
 
+### Removed
+- Visitors mode on meetings: `enable_visitors_mode`, `visitors_toggle_mode` and `visitors_auto_promote` are no longer listed for schedule meeting and edit meeting (as top-level fields, `meeting_settings` keys or `options[]` entries). The API accepts and ignores them, so existing code that still sends them keeps working. No 1.0 `Type` class had these fields, so no public signature changed. `allow_join_before_host` and webinar `setup.visitors` are unchanged.
+
 ### Native AOT, trimming and file-based apps
 - Request bodies given as `IDictionary<string, object?>`, `JsonObject`/`JsonNode`, `JsonElement`, JSON text or 1.0 `Prepare()` output are converted without reflection, so the client works when reflection-based JSON serialization is disabled (Native AOT, trimming, `dotnet run app.cs`). Other objects use reflection only when it is enabled; otherwise a `NotSupportedException` says to pass a dictionary or `JsonNode`.
 - Source-generated `JsonSerializerContext` for the SDK's own serialization (the 1.0 `WebhookHandler` now uses it).
