@@ -102,10 +102,10 @@ namespace MeetHour
         public Task<JsonElement> ViewMeetingAsync(object? body, CancellationToken cancellationToken = default)
             => _client.SendAsync(EndpointCatalog.ViewMeeting, body, cancellationToken);
 
-        /// <summary>POST meeting/archivemeeting. Required: id.</summary>
+        /// <summary>POST meeting/archivemeeting. Required: none.</summary>
         /// <param name="body">Dictionary, JsonObject, anonymous object or request record. Extra keys are sent as given.</param>
         /// <param name="cancellationToken">Cancels the request.</param>
-        public Task<JsonElement> ArchiveMeetingAsync(object? body, CancellationToken cancellationToken = default)
+        public Task<JsonElement> ArchiveMeetingAsync(object? body = null, CancellationToken cancellationToken = default)
             => _client.SendAsync(EndpointCatalog.ArchiveMeeting, body, cancellationToken);
 
         /// <summary>POST meeting/archivmeetinglist. Required: none.</summary>

@@ -910,10 +910,9 @@
    "path": "meeting/archivemeeting",
    "versioned": true,
    "path_params": [],
-   "required": [
-    "id"
-   ],
+   "required": [],
    "optional": [
+    "id",
     "meeting_id",
     "send_calendar_invite"
    ],

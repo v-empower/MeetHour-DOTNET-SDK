@@ -297,7 +297,7 @@ All 114 public v1.2 endpoints. Endpoints used only by Meet Hour's own apps and c
 | `ScheduleMeetingAsync` | POST | `/api/v1.2/meeting/schedulemeeting` | `duration_hr`, `duration_min`, `meeting_date`, `meeting_meridiem`, `meeting_name`, `meeting_time`, `passcode`, `timezone` |
 | `EditMeetingAsync` | POST | `/api/v1.2/meeting/editmeeting` | `duration_hr`, `duration_min`, `meeting_date`, `meeting_id`, `meeting_meridiem`, `meeting_time`, `timezone` |
 | `ViewMeetingAsync` | POST | `/api/v1.2/meeting/viewmeeting` | `meeting_id` |
-| `ArchiveMeetingAsync` | POST | `/api/v1.2/meeting/archivemeeting` | `id` |
+| `ArchiveMeetingAsync` | POST | `/api/v1.2/meeting/archivemeeting` | `id` or `meeting_id` |
 | `ArchivedMeetingsAsync` | POST | `/api/v1.2/meeting/archivmeetinglist` | — |
 | `EditPersonalMeetingAsync` | POST | `/api/v1.2/meeting/editpersonal_meeting` | `id`, `meeting_description`, `meeting_id`, `meeting_name`, `meeting_password` |
 | `CancelMeetingAsync` | POST | `/api/v1.2/meeting/cancelmeeting` | `meeting_id` |

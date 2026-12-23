@@ -37,6 +37,19 @@ public class ClientTests
     }
 
     [Fact]
+    public async Task ArchiveMeetingAsync_with_only_meeting_id_is_sent()
+    {
+        var (client, handler) = Clients.Create();
+        await client.Meetings.ArchiveMeetingAsync(new { meeting_id = "MH123" });
+
+        Assert.Single(handler.Requests);
+        Assert.Equal("https://api.meethour.io/api/v1.2/meeting/archivemeeting", handler.Requests[0].Url);
+        var sent = JsonNode.Parse(handler.Requests[0].Body!)!.AsObject();
+        Assert.Equal("MH123", (string?)sent["meeting_id"]);
+        Assert.False(sent.ContainsKey("id"));
+    }
+
+    [Fact]
     public async Task Get_endpoint_sends_no_body_and_bearer_token()
     {
         var (client, handler) = Clients.Create();

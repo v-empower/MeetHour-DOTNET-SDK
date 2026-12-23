@@ -117,7 +117,7 @@ namespace MeetHour
         /// <summary>POST customer/saveonedrivetoken</summary>
         public static readonly EndpointDefinition SaveOneDriveToken = new EndpointDefinition("storage", "saveOneDriveToken", "POST", "customer/saveonedrivetoken", true, true, new[] { "expires_in", "meeting_id", "onedrive_token", "refresh_token" }, System.Array.Empty<string>());
         /// <summary>POST meeting/archivemeeting</summary>
-        public static readonly EndpointDefinition ArchiveMeeting = new EndpointDefinition("meetings", "archiveMeeting", "POST", "meeting/archivemeeting", true, true, new[] { "id" }, new[] { "meeting_id", "send_calendar_invite" });
+        public static readonly EndpointDefinition ArchiveMeeting = new EndpointDefinition("meetings", "archiveMeeting", "POST", "meeting/archivemeeting", true, true, System.Array.Empty<string>(), new[] { "id", "meeting_id", "send_calendar_invite" });
         /// <summary>POST meeting/archivmeetinglist</summary>
         public static readonly EndpointDefinition ArchivedMeetings = new EndpointDefinition("meetings", "archivedMeetings", "POST", "meeting/archivmeetinglist", true, true, System.Array.Empty<string>(), new[] { "filter_by_subscription_id", "limit", "page", "show_all" });
         /// <summary>POST meeting/editpersonal_meeting</summary>
