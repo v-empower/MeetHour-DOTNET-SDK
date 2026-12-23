@@ -5,17 +5,28 @@ using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
 
+/// <summary>
+/// The original 1.0 service. It keeps working, but new code should use <see cref="MeetHour.MeetHourClient"/>,
+/// which covers every public endpoint, throws typed errors and refreshes tokens.
+/// </summary>
+[Obsolete("Use MeetHour.MeetHourClient. MHApiService is kept for existing code and covers only the 1.0 endpoints.")]
 public class MHApiService
 {
-    private const string BASE_URL = "https://api.meethour.io";
-    private const string API_VERSION = "v1.2";
+    private readonly string BASE_URL;
+    private readonly string API_VERSION;
 
     private readonly HttpClient httpClient;
 
-    public MHApiService()
+    private const string AotMessage = "MHApiService uses reflection-based JSON serialization for its generic response types. Use MeetHour.MeetHourClient with Native AOT or trimming.";
+
+    public MHApiService() : this(new HttpClient()) { }
+
+    /// <summary>Uses the given HttpClient (e.g. from IHttpClientFactory) and, optionally, another host or API version.</summary>
+    public MHApiService(HttpClient client, string baseUrl = MeetHour.MeetHourClientOptions.DefaultBaseUrl, string apiVersion = MeetHour.MeetHourClientOptions.DefaultApiVersion)
     {
-        httpClient = new HttpClient();
-        httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
+        httpClient = client ?? throw new ArgumentNullException(nameof(client));
+        BASE_URL = (string.IsNullOrWhiteSpace(baseUrl) ? MeetHour.MeetHourClientOptions.DefaultBaseUrl : baseUrl).TrimEnd('/');
+        API_VERSION = string.IsNullOrWhiteSpace(apiVersion) ? MeetHour.MeetHourClientOptions.DefaultApiVersion : apiVersion.Trim('/');
     }
 
     private string GetApiEndpointUrl(string endpoint)
@@ -58,7 +69,7 @@ public class MHApiService
             case "refresh_token":
                 return $"{base_url}/oauth/token";
             case "ContactSearch":
-                return $"{base_url}/meeting/getContactSearch";
+                return $"{base_url}/api/{version}/meeting/getContactSearch";
             default:
                 throw new ArgumentException("Invalid endpoint");
         }
@@ -93,6 +104,8 @@ public class MHApiService
         return headers;
     }
 
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(AotMessage)]
+    [System.Diagnostics.CodeAnalysis.RequiresDynamicCode(AotMessage)]
     private async Task<T> PostFetch<T>(string token, string endpoint, object body, string pathParam = null)
     {
         string constructedUrl = SubstitutePathParameter(GetApiEndpointUrl(endpoint), pathParam);
@@ -100,6 +113,7 @@ public class MHApiService
         try
         {
             HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Post, constructedUrl);
+            request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
             request.Content = new StringContent(System.Text.Json.JsonSerializer.Serialize(body), Encoding.UTF8, "application/json");
             if (!string.IsNullOrEmpty(token))
             {
@@ -125,12 +139,16 @@ public class MHApiService
     // Implement as needed...
 
     // Example method for logging in
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(AotMessage)]
+    [System.Diagnostics.CodeAnalysis.RequiresDynamicCode(AotMessage)]
     public async Task<T> Login<T>(Login loginObject)
     {
         object body = loginObject.Prepare();
         return await PostFetch<T>(string.Empty, "login", body);
     }
 
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(AotMessage)]
+    [System.Diagnostics.CodeAnalysis.RequiresDynamicCode(AotMessage)]
     public async Task<T> AddContact<T>(string token, AddContact addContactObject)
     {
         object body = addContactObject.Prepare();
@@ -138,85 +156,112 @@ public class MHApiService
     }
 
 
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(AotMessage)]
+    [System.Diagnostics.CodeAnalysis.RequiresDynamicCode(AotMessage)]
     public async Task<T> Contact<T>(string token, Contact contactsObject)
     {
         object body = contactsObject.Prepare();
         return await PostFetch<T>(token, "contacts", body);
     }
 
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(AotMessage)]
+    [System.Diagnostics.CodeAnalysis.RequiresDynamicCode(AotMessage)]
     public async Task<T> EditContact<T>(string token, EditContact editContactObject)
     {
         object body = editContactObject.Prepare();
         return await PostFetch<T>(token, "edit_contact", body);
     }
 
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(AotMessage)]
+    [System.Diagnostics.CodeAnalysis.RequiresDynamicCode(AotMessage)]
     public async Task<T> EditMeeting<T>(string token, EditMeeting editMeetingObject)
     {
         object body = editMeetingObject.Prepare();
         return await PostFetch<T>(token, "edit_meeting", body);
     }
 
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(AotMessage)]
+    [System.Diagnostics.CodeAnalysis.RequiresDynamicCode(AotMessage)]
     public async Task<T> GenerateJwt<T>(string token, GenerateJwt generateJwtObject)
     {
         object body = generateJwtObject.Prepare();
         return await PostFetch<T>(token, "generate_jwt", body);
     }
 
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(AotMessage)]
+    [System.Diagnostics.CodeAnalysis.RequiresDynamicCode(AotMessage)]
     public async Task<T> ScheduleMeeting<T>(string token, ScheduleMeeting scheduleMeetingObject)
     {
         object body = scheduleMeetingObject.Prepare();
-        Console.WriteLine($"ScheduleMeeting body value: {body}");
         return await PostFetch<T>(token, "schedule_meeting", body);
     }
 
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(AotMessage)]
+    [System.Diagnostics.CodeAnalysis.RequiresDynamicCode(AotMessage)]
     public async Task<T> CompletedMeetings<T>(string token, CompletedMeetings completedMeetingsObject)
     {
         object body = completedMeetingsObject.Prepare();
         return await PostFetch<T>(token, "completed_meetings", body);
     }
 
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(AotMessage)]
+    [System.Diagnostics.CodeAnalysis.RequiresDynamicCode(AotMessage)]
     public async Task<T> MissedMeetings<T>(string token, MissedMeetings missedMeetingsObject)
     {
         object body = missedMeetingsObject.Prepare();
         return await PostFetch<T>(token, "missed_meetings", body);
     }
 
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(AotMessage)]
+    [System.Diagnostics.CodeAnalysis.RequiresDynamicCode(AotMessage)]
     public async Task<T> ArchiveMeetings<T>(string token, ArchiveMeetings archiveMeetingsObject)
     {
         object body = archiveMeetingsObject.Prepare();
         return await PostFetch<T>(token, "archive_meetings", body);
     }
 
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(AotMessage)]
+    [System.Diagnostics.CodeAnalysis.RequiresDynamicCode(AotMessage)]
     public async Task<T> UpcomingMeetings<T>(string token, UpcomingMeetings upcomingMeetingsObject)
     {
         object body = upcomingMeetingsObject.Prepare();
         return await PostFetch<T>(token, "upcoming_meetings", body);
     }
 
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(AotMessage)]
+    [System.Diagnostics.CodeAnalysis.RequiresDynamicCode(AotMessage)]
     public async Task<T> ViewMeeting<T>(string token, ViewMeeting viewMeetingsObject)
     {
         object body = viewMeetingsObject.Prepare();
         return await PostFetch<T>(token, "view_meetings", body);
     }
 
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(AotMessage)]
+    [System.Diagnostics.CodeAnalysis.RequiresDynamicCode(AotMessage)]
     public async Task<T> RecordingsList<T>(string token, RecordingsList recordingsListObject)
     {
         object body = recordingsListObject.Prepare();
         return await PostFetch<T>(token, "recordings_list", body);
     }
 
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(AotMessage)]
+    [System.Diagnostics.CodeAnalysis.RequiresDynamicCode(AotMessage)]
     public async Task<T> RefreshToken<T>(string token, RefreshToken refreshTokenObject)
     {
         object body = refreshTokenObject.Prepare();
         return await PostFetch<T>(token, "refresh_token", body);
     }
 
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(AotMessage)]
+    [System.Diagnostics.CodeAnalysis.RequiresDynamicCode(AotMessage)]
     public async Task<T> TimeZone<T>(string token, TimeZone timezoneObject)
     {
         object body = timezoneObject.Prepare();
         return await PostFetch<T>(token, "time_zone", body);
     }
 
+    [System.Diagnostics.CodeAnalysis.RequiresUnreferencedCode(AotMessage)]
+    [System.Diagnostics.CodeAnalysis.RequiresDynamicCode(AotMessage)]
     public async Task<T> UserDetails<T>(string token, UserDetails userdetailsObject)
     {
         object body = userdetailsObject.Prepare();

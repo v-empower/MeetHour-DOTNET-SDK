@@ -1,6 +1,6 @@
 # MeetHour-DOTNET-SDK
 
-![Alt text](https://raw.githubusercontent.com/v-empower/MeetHour-Python-SDK/master/logo.png)
+![Meet Hour](https://raw.githubusercontent.com/v-empower/MeetHour-Python-SDK/master/logo.png)
 
 [Meet Hour - 100% free video conference solution](https://meethour.io)
 Meet Hour is 100% free video conference solution with End to End Encrypted and many other features such as lobby mode, Donor box & Click&Pledge Connect for fundraising, Video call recording, Youtube Live Stream etc.
@@ -22,349 +22,499 @@ Meet Hour is 100% free video conference solution with End to End Encrypted and m
     2. Android - https://bit.ly/2U239ll
     3. iOS - https://apple.co/3k8Rpbn
 
-### Nuget Package Update (Latest version - 1.0.1)
+## Install (latest version - 1.1.0)
 
-```
-    https://www.nuget.org/packages/meethour/
-
-```
-
-![Alt text](https://raw.githubusercontent.com/v-empower/MeetHour-Web-MobileSDKs/master/Web/PHP/CorePHP/screenshot.png)
-
-# MeetHour SDK Implementation - Steps
-
-1. SDK Example Link - need to add sdk github link
-2. API Documentation Link - https://docs.v-empower.com/docs/MeetHour-API/
-
-### Steps to run the Example
-
-1. Go to meethour.io and signup for Developer or Higher plan. Currently we offer 28 days free trial. 
-2. Go to the dashboard and then click on developers menu. 
-3. Later go to constants.php and enter all the credentials of database and Meet Hour credentials as well. 
-4. On Home page Click on Get Access Token 
-5. Then Try Schedule a Meeting & Join Meeting. 
-
-### Usage
-
-Provide your credentials in the constructor of Login object and hit the login api to get your access token. Which will further be used for making rest of the api calls.
-
-```
-    using System;
-    using System.Threading.Tasks;
-    using static Login;
-    using static ScheduleMeeting;
-    using static ViewMeeting;
-
-
-    var apiService = new MHApiService();
-    var loginObject = new Login("CLIENT_ID", "CLIENT_SECRET", "GRANT_TYPE", "EMAIL", "PASSWORD");
-    var response = await apiService.Login<Login>(loginObject);
-    if (scheduleMeetingResponse.success == true)
-            Console.WriteLine($"Schedule Meeting Success Response value: data: {scheduleMeetingResponse.data}");
-        else
-            Console.WriteLine($"Schedule Meeting Error Response Code:{scheduleMeetingResponse.code} and Message: {scheduleMeetingResponse.message}");
-        Console.ReadKey();
-        
-
-    var scheduleMeetingObject = new ScheduleMeeting("MeetingName", "Passcode", "Timezone", "MeetingDate", "MeetingTime","MeetingMeridiem",SendCalendarInvite,IsShowPortal, "Storage");
-    var scheduleMeetingResponse = await apiService.ScheduleMeeting<ScheduleMeetingResponse>(token, scheduleMeetingObject);
-    if (scheduleMeetingResponse.success == true)
-        Console.WriteLine($"Schedule Meeting Success Response value: data: {scheduleMeetingResponse.data}");
-    else
-        Console.WriteLine($"Schedule Meeting Error Response Code:{scheduleMeetingResponse.code} and Message: {scheduleMeetingResponse.message}");
-    Console.ReadKey();
-    
-
-    var viewMeetingsObject = new ViewMeeting("meeting_id");
-    var viewMeetingsResponse = await apiService.ViewMeeting<ViewMeetingResponse>(token, viewMeetingsObject);
-    if (viewMeetingsResponse.success == true)
-        Console.WriteLine($"View Meetings Response Success Response value: Meeting: {viewMeetingsResponse.meeting}, Occurrences: {viewMeetingsResponse.occurrences} and Meeting_attendees: {viewMeetingsResponse.meeting_attendees},  Meeting_groups: {viewMeetingsResponse.meeting_groups},and Organizer: {viewMeetingsResponse.organizer}");
-    else
-        Console.WriteLine($"View Meetings Error Response Message: {viewMeetingsResponse.message}");
-    Console.ReadKey();
+```bash
+dotnet add package meethour --version 1.1.0
 ```
 
-### API End Points Supported
+NuGet: https://www.nuget.org/packages/meethour/
 
-Important points:
-=> Instead of '{version}', you to pass our latest version whenever you call the given functions. Currently we are using v1.2 Same version applies to the below calls.
-=> In the token section, you need to pass the received access token which is received when login api is hit, for making further api calls.
-=> You can make API calls by passing required properties in the constructor. But, to meet special requirements you can set rest of the properties directly, according to your need. For more details go to https://docs.v-empower.com/docs/MeetHour-API then click on APIS section to get all the information related to each api call.
+| Target | Used by |
+|---|---|
+| `net11.0` | .NET 11 (latest) and newer |
+| `net10.0` | .NET 10 (current LTS) |
+| `netstandard2.0` | .NET Framework 4.6.2+, .NET Core 2.0+, .NET 5–9, Mono, Unity and other older runtimes |
 
-1. To Get Access Token Endpoint : => https://docs.v-empower.com/docs/MeetHour-API/a44a7d7669f91-user-login-get-access-token
+CI runs the tests on .NET 11 and .NET 10 (Linux, Windows, macOS) and on .NET Framework 4.7.2 (Windows).
 
-   ```
-        using System;
-        using System.Threading.Tasks;
-        using static Login;
+API documentation: https://docs.v-empower.com/docs/MeetHour-API/
 
-        ////Need to add your own developer credentials
-        var loginObject = new Login("CLIENT_ID", "CLIENT_SECRET", "GRANT_TYPE", "EMAIL", "PASSWORD");
-        var apiService = new MHApiService();
-        var response = await apiService.Login<Login>(loginObject);
-        var token = response.access_token;
-        Console.WriteLine($"access_token: {token}");
-        Console.ReadKey();
-   ```
+Example app (ASP.NET): https://github.com/v-empower/MeetHour-Web-MobileSDKs/tree/master/Web/Dotnet/Asp
 
-   => You have to pass respective values in the argument section. Hence, to get desired response.
+## Quick start
 
-2. To schedule a meeting: => https://docs.v-empower.com/docs/MeetHour-API/2de4b757a6312-meeting-schedule-meeting
+1. Sign up at https://meethour.io for the Developer plan (or higher). The free trial is 2 days without a card, or 5 days if you add a card. Then copy your client id and secret from **Developers** in the dashboard.
+2. Create one `MeetHourClient`, log in, and call any endpoint.
 
-   ```
-        using System;
-        using System.Threading.Tasks;
-        using static ScheduleMeeting;
-        
-        //need to change the values
-        var scheduleMeetingObject = new ScheduleMeeting("MeetingName", "Passcode", "Timezone", "MeetingDate", "MeetingTime","MeetingMeridiem",SendCalendarInvite,IsShowPortal, "Storage");
-        var scheduleMeetingResponse = await apiService.ScheduleMeeting<ScheduleMeetingResponse>(token, scheduleMeetingObject);
-        if (scheduleMeetingResponse.success == true)
-            Console.WriteLine($"Schedule Meeting Success Response value: data: {scheduleMeetingResponse.data}");
-        else
-            Console.WriteLine($"Schedule Meeting Error Response Code:{scheduleMeetingResponse.code} and Message: {scheduleMeetingResponse.message}");
-        Console.ReadKey();
+```csharp
+using MeetHour;
 
-   ```
+using var client = new MeetHourClient(new MeetHourClientOptions
+{
+    ClientId = "<CLIENT_ID>",
+    ClientSecret = "<CLIENT_SECRET>",
+});
 
-3. To Generate JWT Token Endpoint => https://docs.v-empower.com/docs/MeetHour-API/b7e3d0ab3906f-generate-jwt
+// Stores the access and refresh token on the client.
+await client.LoginAsync("<EMAIL>", "<PASSWORD>");
 
-   ```
-        using System;
-        using System.Threading.Tasks;
-        using static GenerateJwt;
+var meeting = await client.Meetings.ScheduleMeetingAsync(new
+{
+    meeting_name = "Weekly sync",
+    passcode = "123456",
+    meeting_date = "24-12-2026",
+    meeting_time = "10:30",
+    meeting_meridiem = "AM",
+    duration_hr = 1,
+    duration_min = 0,
+    timezone = "Asia/Kolkata",
+    send_calendar_invite = 1,
+});
 
-        var generateJwtObject = new GenerateJwt("meeting_id");   //need to change the values
-        var generateJwtResponse = await apiService.GenerateJwt<GenerateJwtResponse>(token, generateJwtObject);
-        if (generateJwtResponse.success == true)
-            Console.WriteLine($"Generate Jwt Success Response value: Jwt Token: {generateJwtResponse.jwt}");
-        else
-            Console.WriteLine($"Generate Jwt Error Response Message: Something went worng!");
-        Console.ReadKey();
-
-   ```
-
-4. To fetch User Details: => https://docs.v-empower.com/docs/MeetHour-API/ff9d0e37d9191-user-details
-
-   ```
-        using System;
-        using System.Threading.Tasks;
-        using static UserDetails;
-
-        var userDetailsObject = new UserDetails();
-        var userDetailsResponse = await apiService.UserDetails<UserDetailsResponse>(token, userDetailsObject);
-        if (userDetailsResponse.success == true)
-            Console.WriteLine($"User Details Success Response value: data: {userDetailsResponse.data}");
-        else
-            Console.WriteLine($"User Details Error Response Code:{userDetailsResponse.code} and Message: {userDetailsResponse.message}");
-        Console.ReadKey();
-
-   ```
-
-5. To fetch access Token using Refresh Token: => https://docs.v-empower.com/docs/MeetHour-API/d851be1af9804-get-access-token-using-refresh-token
-
-```
-        using System;
-        using System.Threading.Tasks;
-        using static RefreshToken;
-
-        //change to your own developer credentials and accesstoken that generated while login
-        var RefreshTokenObject = new RefreshToken("CLIENT_ID","CLIENT_SECRET","access_token");  
-        var refreshTokenResponse = await apiService.RefreshToken<refreshTokenResponse>(token, refreshTokenObject);
-        if (refreshTokenResponse.success == true)
-            Console.WriteLine($"Refresh Token Success Response value: data: {refreshTokenResponse.data}");
-        else
-            Console.WriteLine($"Refresh Token Error Response Code:{refreshTokenResponse.code} and Message: {refreshTokenResponse.message}");
-        Console.ReadKey();
- 
+var meetingId = meeting.GetProperty("data").GetProperty("meeting_id").GetString();
+var jwt = await client.Meetings.GenerateJwtAsync(new { meeting_id = meetingId });
+Console.WriteLine(jwt.GetProperty("jwt").GetString());
 ```
 
-6. To add a contact in Meet Hour database: => https://docs.v-empower.com/docs/MeetHour-API/bd1e416413e8c-add-contact
+Every endpoint is reachable two ways, grouped by module or flat on the client:
 
-```
-        using System;
-        using System.Threading.Tasks;
-        using static AddContact;
-
-        //need to change the values
-        var addContactObject = new AddContact("EMAIL","Fristname","lastname","phone","country_code ","Image","1");
-        var addContactresponse = await apiService.AddContact<AddContacResponse>(token, addContactObject);
-        if (addContactresponse.success == "true")
-            Console.WriteLine($"AddContact Success Response value: data: {addContactresponse.data}");
-        else
-            Console.WriteLine($"AddContact Error Response Code:{addContactresponse.code} and Message: {addContactresponse.message}");
-        Console.ReadKey();
+```csharp
+await client.Meetings.UpcomingMeetingsAsync(new { limit = 10, page = 1 });
+await client.UpcomingMeetingsAsync(new { limit = 10, page = 1 });   // same call
 ```
 
-7. To get Timezones of various countries: => https://docs.v-empower.com/docs/MeetHour-API/c688c29bce9b9-timezone-list
+### Request bodies
 
-   ```
-        using System;
-        using System.Threading.Tasks;
-        using static TimeZone;
+Each method takes `object? body` and a `CancellationToken`. The body can be:
 
-        var timeZoneObject = new TimeZone();
-        var timeZoneResponse = await apiService.TimeZone<TimeZoneResponse>(token, timeZoneObject);
-        if (timeZoneResponse.success == true)
-            Console.WriteLine($"TimeZone Response Success Response value: Timezones: {timeZoneResponse.timezones}");
-        else
-            Console.WriteLine($"TimeZone Response Error Response Message: {timeZoneResponse.message}");
-        Console.ReadKey();
+- an anonymous object: `new { meeting_id = "abc" }`
+- a dictionary: `new Dictionary<string, object?> { ["meeting_id"] = "abc" }`
+- a `JsonObject` / `JsonElement`
+- your own record or class (use `[JsonPropertyName("meeting_id")]` for snake_case names; needs reflection-based serialization, see [Native AOT](#native-aot-trimming-and-file-based-apps))
+- the `Prepare()` output of the 1.0 `Type` classes, e.g. `new ViewMeeting("abc").Prepare()`
 
-   ```
+Required fields are checked before anything is sent; a missing or `null` one throws `MeetHourValidationException` listing them. Keys the SDK does not know about are sent as given, so new API fields work without an SDK update.
 
-8. To get list of all the contacts in your Meet Hour account: => https://api.meethour.io/api/{version}/customer/contacts
+### Responses
 
-   ```
-        using System;
-        using System.Threading.Tasks;
-        using static Contact;
+Methods return `Task<JsonElement>`: the decoded JSON exactly as the API returned it.
 
-        var contactsObject = new Contact(0, 0, 0);
-        Console.WriteLine($"addContactObject data : {contactsObject.Prepare()}");
-        var contactsResponse = await apiService.Contact<ContactResponse>(token, contactsObject);
-        if (contactsResponse.success == true)
-            Console.WriteLine($"List of Contact Success Response value: total_pages: {contactsResponse.total_pages} and total_records: {contactsResponse.total_records} and contacts: {contactsResponse.contacts}");
-        else
-            Console.WriteLine($"List of Contact Error Response Code:{contactsResponse.code} and Message: {contactsResponse.message}");
-        Console.ReadKey();
+```csharp
+var list = await client.Contacts.ListContactsAsync(new { limit = 20, page = 1 });
+foreach (var c in list.GetProperty("contacts").EnumerateArray())
+    Console.WriteLine(c.GetProperty("email").GetString());
+```
 
-   ```
+### Presentation mode, share audio, share video
 
-9. To make changes in the edit contact details: => https://docs.v-empower.com/docs/MeetHour-API/28cae9187d215-edit-contact
+`ScheduleMeetingAsync`, `EditMeetingAsync` and `EditPersonalMeetingAsync` accept three optional switches, each `1` (on) or `0` (off):
 
-   ````
-        using System;
-        using System.Threading.Tasks;
-        using static EditContact;
+| Field | Meaning |
+|---|---|
+| `presentation_mode` | Presentation mode in the meeting |
+| `share_audio` | Participants can share audio |
+| `share_video` | Participants can share video |
 
-        //need to change the values
-        var editContactObject = new EditContact("id","country_code ", "EMAIL","Fristname","lastname","phone","Image","1");
-        var editContactResponse = await apiService.EditContact<EditContactResponse>(token, editContactObject);
-        if (editContactResponse.success == true)
-            Console.WriteLine($"Edit Contact Success Response value: data: {editContactResponse.data}");
-        else
-            Console.WriteLine($"Edit Contact Error Response Code:{editContactResponse.code} and Message: {editContactResponse.message}");
-        Console.ReadKey();
+Leave a field out to use the default: on when scheduling, unchanged when editing. They can also be sent as `meeting_settings` keys (`PRESENTATION_MODE`, `SHARE_AUDIO`, `SHARE_VIDEO`) or as `options[]` entries; leaving a key out of `options[]` does not turn it off. `ViewMeetingAsync` and `PersonalRoomAsync` return them under `meeting.settings`, and `GetAvailableFeaturesAsync` lists them.
 
-   ````
+```csharp
+await client.Meetings.EditMeetingAsync(new
+{
+    meeting_id = meetingId,
+    meeting_date = "24-12-2026", meeting_time = "10:30", meeting_meridiem = "AM",
+    duration_hr = 1, duration_min = 0, timezone = "Asia/Kolkata",
+    share_video = 0,          // turn video sharing off, leave the others as they are
+});
+```
 
-10. To get Upcoming Meetings: => https://docs.v-empower.com/docs/MeetHour-API/31df88388416d-upcoming-meetings
+The 1.0 `ScheduleMeeting` and `EditMeeting` types have matching `PresentationMode`, `ShareAudio` and `ShareVideo` properties (`int?`, sent only when set).
 
-    ```
-        using System;
-        using System.Threading.Tasks;
-        using static UpcomingMeetings;
+These fields need a Meet Hour server with presentation mode support; an older server ignores them.
 
-        var upcomingMeetingsObject = new UpcomingMeetings();
-        var upcomingMeetingsResponse = await apiService.UpcomingMeetings<UpcomingMeetingsResponse>(token, upcomingMeetingsObject);
-        if (upcomingMeetingsResponse.success == true)
-            Console.WriteLine($"Upcoming Meetings Response Success Response value: total_pages: {upcomingMeetingsResponse.total_pages} and total_records: {upcomingMeetingsResponse.total_records} and Meetings: {upcomingMeetingsResponse.meetings}");
-        else
-            Console.WriteLine($"Upcoming Meetings Error Response Message: {upcomingMeetingsResponse.message}");
-        Console.ReadKey(); 
+### Uploads and CSV exports
 
-    ```
+`UpdateRegistrationAsync` (`banner`) and `UploadRegistrationMediaAsync` (`file`) take files. A file field accepts a `MeetHourFile` (`FromPath`, `FromBytes`, `FromStream`), a file path, a `FileInfo`, a `Stream` or a `byte[]`. When a file is present the request is sent as `multipart/form-data`: the file as a file part and every other field as a form field, with nested objects and arrays in bracket notation (`questions[0][label]`), booleans as `1`/`0` and `null` as an empty value. Without a file the request is JSON as usual.
 
-11. To archive a meeting: => https://docs.v-empower.com/docs/MeetHour-API/1dd64523cc6bf-archive-meeting
+```csharp
+// Registration page with a banner, questions, a price (in major units) and reminders.
+await client.Webinars.UpdateRegistrationAsync(new Dictionary<string, object?>
+{
+    ["room"] = room,
+    ["mode"] = "page",
+    ["capacity"] = 200,
+    ["closes_at"] = "2026-12-30T09:00:00Z", // UTC
+    ["questions"] = new[]
+    {
+        new Dictionary<string, object?> { ["label"] = "Company", ["type"] = "text", ["required"] = true },
+    },
+    ["price"] = new Dictionary<string, object?> { ["amount"] = 49, ["currency"] = "usd", ["gateway"] = "stripe" },
+    ["reminders"] = new[] { 1440, 60 },
+    ["banner"] = MeetHourFile.FromPath("banner.png"),
+});
 
-    ```
-        using System;
-        using System.Threading.Tasks;
-        using static ArchiveMeetings;
+var media = await client.Webinars.UploadRegistrationMediaAsync(new Dictionary<string, object?>
+{
+    ["room"] = room, ["kind"] = "photo", ["file"] = MeetHourFile.FromPath("speaker.jpg"),
+});
+var photoUrl = media.GetProperty("url").GetString();
+```
 
-        var archiveMeetingsObject = new ArchiveMeetings(Id);
-        var archiveMeetingsResponse = await apiService.ArchiveMeetings<ArchiveMeetingsResponse>(token, archiveMeetingsObject);
-        if (archiveMeetingsResponse.success == true)
-            Console.WriteLine($"Archive Meetings Success Response value: Message: {archiveMeetingsResponse.message}");
-        else
-            Console.WriteLine($"Archive Meetings Error Response Message: {archiveMeetingsResponse.message}");
-        Console.ReadKey();
+`ExportRegistrantsAsync` returns the CSV as a `string`. Errors on these endpoints still throw `MeetHourApiException`.
 
-    ```
+```csharp
+string csv = await client.Webinars.ExportRegistrantsAsync(new { room });
+File.WriteAllText("registrants.csv", csv);
+```
 
-12. To get the details of a missed meeting: => https://docs.v-empower.com/docs/MeetHour-API/92998e2dda102-missed-meetings
+### Native AOT, trimming and file-based apps
 
-    ```
-        using System;
-        using System.Threading.Tasks;
-        using static MissedMeetings;
+The `net10.0` and `net11.0` builds are marked `IsAotCompatible` and `IsTrimmable`, and the SDK does not use reflection-based JSON serialization for its own work. That matters for Native AOT, trimmed apps and .NET file-based apps (`dotnet run app.cs`, which default to `PublishAot=true`), where reflection-based serialization is switched off.
 
-        var missedMeetingsObject = new MissedMeetings();
-        var missedMeetingsResponse = await apiService.MissedMeetings<MissedMeetingsResponse>(token, missedMeetingsObject);
-        if (missedMeetingsResponse.success == true)
-            Console.WriteLine($"Complete Meetings List Success Response value: total_pages: {missedMeetingsResponse.total_pages} and total_records: {missedMeetingsResponse.total_records} and Meetings: {missedMeetingsResponse.meetings}");
-        else
-            Console.WriteLine($"Complete Meetings List Error Response Message: {missedMeetingsResponse.message}");
-        Console.ReadKey(); 
+In those apps, pass request bodies as one of these, which are converted without reflection:
 
-    ```
+- `IDictionary<string, object?>` (values can be strings, numbers, booleans, `DateTime`, `Guid`, enums, arrays, lists, nested dictionaries, `JsonNode` or `null`)
+- `JsonObject` / `JsonNode`
+- `JsonElement`
+- JSON text (`string`)
+- `MeetHourFile` (or `byte[]`) values in file fields
+- the `Prepare()` output of the 1.0 `Type` classes
 
-13. To get completed meetings: => https://docs.v-empower.com/docs/MeetHour-API/aa9ef6a678250-completed-meetings
+```csharp
+await client.Meetings.ScheduleMeetingAsync(new Dictionary<string, object?>
+{
+    ["meeting_name"] = "Weekly sync",
+    ["passcode"] = "123456",
+    ["meeting_date"] = "24-12-2026",
+    ["meeting_time"] = "10:30",
+    ["meeting_meridiem"] = "AM",
+    ["duration_hr"] = 1,
+    ["duration_min"] = 0,
+    ["timezone"] = "Asia/Kolkata",
+});
+```
 
-    ```
-        using System;
-        using System.Threading.Tasks;
-        using static CompletedMeetings;
+Anonymous objects, records and classes still work wherever reflection-based serialization is enabled (the default for normal apps). With it off, they throw `NotSupportedException` telling you to pass a dictionary or `JsonNode`. Responses are `JsonElement` and webhooks are parsed with `JsonDocument`, so neither needs reflection. The obsolete `MHApiService` deserializes into generic types with reflection and is annotated `[RequiresUnreferencedCode]` / `[RequiresDynamicCode]`; use `MeetHourClient` instead in AOT apps.
 
-        var completedMeetingsObject = new CompletedMeetings();
-        var completedMeetingsResponse = await apiService.CompletedMeetings<CompletedMeetingsResponse>(token, completedMeetingsObject);
-        if (completedMeetingsResponse.success == true)
-            Console.WriteLine($"Complete Meetings List Success Response value: total_pages: {completedMeetingsResponse.total_pages} and total_records: {completedMeetingsResponse.total_records} and Meetings: {completedMeetingsResponse.meetings}");
-        else
-            Console.WriteLine($"Complete Meetings List Error Response Message: {completedMeetingsResponse.message}");
-        Console.ReadKey();
-    ```
+`samples/AotSmoke` (Native AOT console app) and `samples/FileBasedApp/app.cs` exercise this with reflection-based serialization off, and CI publishes and runs them on .NET 10 and .NET 11.
 
-14. To edit an edit meeting: => https://docs.v-empower.com/docs/MeetHour-API/5dedde36380b4-meeting-edit-meeting
+## Client options
 
-    ```
-        using System;
-        using System.Threading.Tasks;
-        using static EditMeeting;
+| Option | Default | Notes |
+|---|---|---|
+| `BaseUrl` | `https://api.meethour.io` | Per client instance. |
+| `ApiVersion` | `v1.2` | Versioned paths go to `{BaseUrl}/api/{ApiVersion}/…`; `oauth/token` and `api/v1.3/…` go to `{BaseUrl}/…`. |
+| `Timeout` | 30 s | Applied per request. |
+| `AccessToken` | — | Sent as `Authorization: Bearer …` on authenticated endpoints. Also settable later via `client.AccessToken`. |
+| `ClientId`, `ClientSecret` | — | Filled into login, refresh token and forgot password when you leave them out of the body. |
+| `RefreshToken` | — | With client id and secret, enables one automatic refresh and retry on HTTP 401. |
+| `AutoRefresh` | `true` | Turn the automatic refresh off. |
 
-        var editMeetingObject = new EditMeeting("meeting_id");    //need to change the values
-        var editMeetingResponse = await apiService.EditMeeting<EditMeetingResponse>(token, editMeetingObject);
-        if (editMeetingResponse.success == true)
-            Console.WriteLine($"Edit Meeting Success Response value: data: {editMeetingResponse.data}");
-        else
-            Console.WriteLine($"Edit Meeting Error Response Message: {editMeetingResponse.message}");
-        Console.ReadKey();
-         
-    ```
+Tokens returned by login or refresh are stored on the client. Subscribe to `client.TokensUpdated` to persist them.
 
-15. To view a meeting: => https://docs.v-empower.com/docs/MeetHour-API/7e9a0a1e0da7f-meeting-view-meeting
+### Using IHttpClientFactory / dependency injection
 
-    ```
-        using System;
-        using System.Threading.Tasks;
-        using static ViewMeeting;
+```csharp
+services.AddHttpClient("meethour");
+services.AddSingleton(sp => new MeetHourClient(
+    sp.GetRequiredService<IHttpClientFactory>().CreateClient("meethour"),
+    new MeetHourClientOptions { ClientId = "...", ClientSecret = "...", RefreshToken = "..." }));
+```
 
-        var viewMeetingsObject = new ViewMeeting("meeting_id");   //need to change the values
-        var viewMeetingsResponse = await apiService.ViewMeeting<ViewMeetingResponse>(token, viewMeetingsObject);
-        if (viewMeetingsResponse.success == true)
-            Console.WriteLine($"View Meetings Response Success Response value: Meeting: {viewMeetingsResponse.meeting}, Occurrences: {viewMeetingsResponse.occurrences} and Meeting_attendees: {viewMeetingsResponse.meeting_attendees},  Meeting_groups: {viewMeetingsResponse.meeting_groups},and Organizer: {viewMeetingsResponse.organizer}");
-        else
-            Console.WriteLine($"View Meetings Error Response Message: {viewMeetingsResponse.message}");
-        Console.ReadKey();
+A supplied `HttpClient` is never disposed or reconfigured by the SDK.
 
-    ```
+## Errors
 
-16. To get all the recordings list: => https://docs.v-empower.com/docs/MeetHour-API/ce7c4fd8cae7e-recording-list
+| Exception | When | Useful members |
+|---|---|---|
+| `MeetHourApiException` | HTTP status ≥ 400, HTTP 2xx with `"success": false`, or a login/refresh response without an `access_token` (wrong credentials come back as HTTP 200 with `"error": "invalid_grant"`) | `Status`, `Code`, `Message`, `Errors`, `Body` |
+| `MeetHourNetworkException` | No response: DNS/connection/TLS failure or timeout | `InnerException` |
+| `MeetHourValidationException` | Required fields missing, before sending | `Endpoint`, `MissingFields` |
+| `OperationCanceledException` | Your `CancellationToken` was cancelled | |
 
-    ```
-        using System;
-        using System.Threading.Tasks;
-        using static RecordingsList;
+```csharp
+try
+{
+    await client.Meetings.ViewMeetingAsync(new { meeting_id = "unknown" });
+}
+catch (MeetHourApiException ex)
+{
+    Console.WriteLine($"{ex.Status} {ex.Code}: {ex.Message}");
+    if (ex.Errors is { } errors) Console.WriteLine(errors);
+}
+```
 
-        var recordingsListObject = new RecordingsList("Local"); // 'Dropbox'/'Local'/'Custom'
-        var recordingsListResponse = await apiService.RecordingsList<RecordingsListResponse>(token, recordingsListObject);
-        if (recordingsListResponse.success == true)
-            Console.WriteLine($"Recording List Success Response value: dropbox_recordings: {recordingsListResponse.dropbox_recordings}, meethour_recordings: {recordingsListResponse.meethour_recordings}, custom_recordings: {recordingsListResponse.custom_recordings}, total_pages: {recordingsListResponse.total_pages} and total_records: {recordingsListResponse.total_records}");
-        else
-            Console.WriteLine($"Recording List Error Response Code:{recordingsListResponse.code} and Message: {recordingsListResponse.message}");
-        Console.ReadKey();
+## Webhooks
 
-    ```
+Meet Hour signs each webhook with the `X-Signature` header: the hex HMAC-SHA256 of the raw request body, keyed with your webhook signing secret. Verify it against the raw body, before any JSON parsing.
 
+```csharp
+app.MapPost("/meethour/webhook", async (HttpRequest request) =>
+{
+    using var reader = new StreamReader(request.Body);
+    var rawBody = await reader.ReadToEndAsync();
+    var signature = request.Headers[MeetHourWebhooks.SignatureHeader].ToString();
 
+    if (!MeetHourWebhooks.VerifySignature(rawBody, signature, "<SIGNING_SECRET>"))
+        return Results.Unauthorized();
+
+    var evt = MeetHourWebhooks.ParseEvent(rawBody);
+    switch (evt.EventType)
+    {
+        case "join_meeting": /* evt.Data */ break;
+        case "exit_meeting": break;
+        case "save_meeting_recording": break;
+    }
+    return Results.Ok();
+});
+```
+
+`MeetHourWebhooks.ConstructEvent(rawBody, signature, secret)` does both steps and throws `MeetHourWebhookException` on a bad signature or body. The comparison runs in constant time. The 1.0 `meethour.webhook.WebhookHandler` still works and now reads the `X-Signature` header.
+
+## Endpoints
+
+All 114 public v1.2 endpoints. Endpoints used only by Meet Hour's own apps and conference servers (registration, social login, verification codes, moderator options and similar) are private and not part of the SDK. The list is generated from [`spec/endpoints.json`](spec/endpoints.json); a unit test fails if any entry has no SDK method.
+
+#### Auth (`client.Auth`)
+
+| Method | HTTP | Path | Required fields |
+|---|---|---|---|
+| `LoginAsync` | POST | `/oauth/token` | `client_id`, `client_secret`, `username`, `password` |
+| `RefreshTokenAsync` | POST | `/oauth/token` | `client_id`, `client_secret`, `refresh_token` |
+| `ForgotPasswordAsync` | POST | `/api/v1.2/forgotpassword` | `client_id`, `client_secret`, `email` |
+
+#### Meetings (`client.Meetings`)
+
+| Method | HTTP | Path | Required fields |
+|---|---|---|---|
+| `GenerateJwtAsync` | POST | `/api/v1.2/getjwt` | `meeting_id` |
+| `UpcomingMeetingsAsync` | POST | `/api/v1.2/meeting/upcomingmeetings` | — |
+| `CompletedMeetingsAsync` | POST | `/api/v1.2/meeting/completedmeetings` | — |
+| `MissedMeetingsAsync` | POST | `/api/v1.2/meeting/missedmeetings` | — |
+| `PersonalRoomAsync` | POST | `/api/v1.2/meeting/personalroom` | — |
+| `DeleteMeetingAsync` | POST | `/api/v1.2/meeting/deletemeeting` | `meeting_id` |
+| `RemoveAttendeeAsync` | POST | `/api/v1.2/meeting/removeAttendeeMeeting` | `id` |
+| `ScheduleMeetingAsync` | POST | `/api/v1.2/meeting/schedulemeeting` | `duration_hr`, `duration_min`, `meeting_date`, `meeting_meridiem`, `meeting_name`, `meeting_time`, `passcode`, `timezone` |
+| `EditMeetingAsync` | POST | `/api/v1.2/meeting/editmeeting` | `duration_hr`, `duration_min`, `meeting_date`, `meeting_id`, `meeting_meridiem`, `meeting_time`, `timezone` |
+| `ViewMeetingAsync` | POST | `/api/v1.2/meeting/viewmeeting` | `meeting_id` |
+| `ArchiveMeetingAsync` | POST | `/api/v1.2/meeting/archivemeeting` | `id` or `meeting_id` |
+| `ArchivedMeetingsAsync` | POST | `/api/v1.2/meeting/archivmeetinglist` | — |
+| `EditPersonalMeetingAsync` | POST | `/api/v1.2/meeting/editpersonal_meeting` | `id`, `meeting_description`, `meeting_id`, `meeting_name`, `meeting_password` |
+| `CancelMeetingAsync` | POST | `/api/v1.2/meeting/cancelmeeting` | `meeting_id` |
+| `UpdateOccurrenceAsync` | POST | `/api/v1.2/meeting/update-occurrence` | `meeting_date`, `meeting_id`, `meeting_meridiem`, `meeting_time`, `occurrence_id`, `timezone` |
+| `DeleteOccurrenceAsync` | POST | `/api/v1.2/meeting/delete-meeting-occurrence` | — |
+| `ChangeMeetingSubscriptionAsync` | POST | `/api/v1.2/meeting/changeSubscription` | `meeting_id`, `subscription_id` |
+| `AddParticipantsAsync` | POST | `/api/v1.2/meeting/add-participants-to-meeting` | `meeting_id`, `participants` |
+
+#### Account (`client.Account`)
+
+| Method | HTTP | Path | Required fields |
+|---|---|---|---|
+| `GetUserDetailsFromTokenAsync` | GET | `/api/v1.2/userdetails` | — |
+| `GetDashboardAsync` | POST | `/api/v1.2/customer/dashboard` | — |
+| `ChangePasswordAsync` | POST | `/api/v1.2/customer/changepassword` | `connewpwd`, `cpwd`, `newpwd` |
+| `EditProfileAsync` | POST | `/api/v1.2/customer/editprofile` | `email`, `mobile`, `name` |
+| `GetUserDetailsAsync` | POST | `/api/v1.2/customer/user_details` | — |
+| `SetThemeModeAsync` | POST | `/api/v1.2/customer/theme_mode` | `theme_mode` |
+| `GetParallelMeetingsAsync` | POST | `/api/v1.2/customer/parallelmeeting` | — |
+| `GetCurrentSubscriptionFeaturesAsync` | POST | `/api/v1.2/customer/currentSubscriptionFeatures` | — |
+| `ConvertToFreeAccountAsync` | POST | `/api/v1.2/customer/convert_to_free_account` | — |
+| `GetAvailableFeaturesAsync` | POST | `/api/v1.2/customer/available_features` | — |
+| `DeleteAccountAsync` | POST | `/api/v1.2/customer/delete_account` | `email` |
+| `SaveLanguagePreferenceAsync` | POST | `/api/v1.2/customer/save_language_preference` | `language` |
+| `GetLanguagesAsync` | POST | `/api/v1.2/customer/getLanguages` | — |
+| `SaveVoiceClonePreferenceAsync` | POST | `/api/v1.2/customer/saveVoiceClonepreference` | `voiceClone` |
+
+#### Utility (`client.Utility`)
+
+| Method | HTTP | Path | Required fields |
+|---|---|---|---|
+| `GetCountriesAsync` | POST | `/api/v1.2/getCountrylist` | — |
+| `GetTimezonesAsync` | POST | `/api/v1.2/getTimezone` | — |
+
+#### Contacts (`client.Contacts`)
+
+| Method | HTTP | Path | Required fields |
+|---|---|---|---|
+| `AddContactAsync` | POST | `/api/v1.2/customer/addcontact` | `email`, `firstname` |
+| `EditContactAsync` | POST | `/api/v1.2/customer/editcontact` | `contact_id`, `email`, `firstname` |
+| `DeleteContactAsync` | POST | `/api/v1.2/customer/deletecontact` | `contact_id` |
+| `AddGroupAsync` | POST | `/api/v1.2/customer/addgroup` | `name` |
+| `EditGroupAsync` | POST | `/api/v1.2/customer/editgroup` | `group_id`, `name` |
+| `DeleteGroupAsync` | POST | `/api/v1.2/customer/deletegroup` | `group_id` |
+| `ListGroupsAsync` | POST | `/api/v1.2/customer/groups` | — |
+| `ListContactsAsync` | POST | `/api/v1.2/customer/contacts` | — |
+| `AddContactToGroupAsync` | POST | `/api/v1.2/customer/addcontacttogroup` | `contact_id`, `group_id` |
+| `ListGroupContactsAsync` | POST | `/api/v1.2/customer/groupcontacts` | `group_id` |
+| `SearchContactsAsync` | POST | `/api/v1.2/meeting/getContactSearch` | `search_string` |
+| `AddContactsToGroupAsync` | POST | `/api/v1.2/customer/addmultiplecontactstogroup` | `contact_id`, `group_id` |
+| `RemoveContactsFromGroupAsync` | POST | `/api/v1.2/customer/removemultiplecontactsfromgroup` | `contact_id`, `group_id` |
+| `ImportGroupContactsAsync` | POST | `/api/v1.2/customer/importgroupcontacts` | `group_id` |
+| `CopyContactsAsync` | POST | `/api/v1.2/customer/copymultiplecontacts` | — |
+| `MoveContactsAsync` | POST | `/api/v1.2/customer/movemultiplecontacts` | — |
+| `AssignContactsAsync` | POST | `/api/v1.2/customer/assign_contacts` | — |
+
+#### Hosts (`client.Hosts`)
+
+| Method | HTTP | Path | Required fields |
+|---|---|---|---|
+| `AddHostAsync` | POST | `/api/v1.2/customer/addhost` | `subscription_id`, `usercontact_id` |
+| `EditHostAsync` | POST | `/api/v1.2/customer/edithost` | `host_id`, `usercontact_id` |
+| `DeleteHostAsync` | POST | `/api/v1.2/customer/deletehost` | `host_id` |
+| `ListHostsAsync` | POST | `/api/v1.2/customer/hosts` | — |
+| `ListHostPermissionsAsync` | POST | `/api/v1.2/customer/hostpermissions` | — |
+| `SaveHostPermissionsAsync` | POST | `/api/v1.2/customer/savehostpermissions` | `host_id` |
+| `GetHostPermissionsAsync` | POST | `/api/v1.2/customer/gethostpermissions` | `host_id` |
+
+#### Subscriptions (`client.Subscriptions`)
+
+| Method | HTTP | Path | Required fields |
+|---|---|---|---|
+| `MySubscriptionAsync` | POST | `/api/v1.2/subscription/mysubscription` | — |
+| `CancelSubscriptionAsync` | POST | `/api/v1.2/subscription/cancelSubscription` | — |
+| `ResumeSubscriptionAsync` | POST | `/api/v1.2/subscription/resumeSubscription` | — |
+| `RefundPreviewAsync` | POST | `/api/v1.2/subscription/refundPreview` | — |
+| `PauseSubscriptionAsync` | POST | `/api/v1.2/subscription/pauseSubscription` | `months` |
+| `CancelScheduledChangeAsync` | POST | `/api/v1.2/subscription/cancelScheduledChange` | — |
+| `UpdateLicenceQuantityAsync` | POST | `/api/v1.2/subscription/updateLicenceQty` | — |
+| `UpdateSubscriptionAsync` | POST | `/api/v1.2/subscription/updateSubscription` | — |
+| `ListUserSubscriptionsAsync` | POST | `/api/v1.2/customer/list_user_subcriptions` | — |
+| `SwitchSubscriptionAsync` | POST | `/api/v1.2/customer/switch-subscription` | `subscription_id` |
+| `DefaultSubscriptionMeetingInvitationAsync` | POST | `/api/v1.2/customer/default-subscription-meeting-invitation` | `subscription_id` |
+
+#### Notifications (`client.Notifications`)
+
+| Method | HTTP | Path | Required fields |
+|---|---|---|---|
+| `SaveNotificationSettingsAsync` | POST | `/api/v1.2/customer/notifications` | `email_notification`, `participant_notify_email`, `push_notification`, `sms_notification` |
+| `NotificationCentreAsync` | POST | `/api/v1.2/customer/notification_centre` | — |
+| `MarkNotificationsReadAsync` | POST | `/api/v1.2/customer/notification_centre/read` | `ids` |
+| `RegisterDeviceAsync` | POST | `/api/v1.2/customer/notification_centre/device` | `token` |
+
+#### Storage (`client.Storage`)
+
+| Method | HTTP | Path | Required fields |
+|---|---|---|---|
+| `SaveLiveStreamSettingsAsync` | POST | `/api/v1.2/customer/savelivestreamsettings` | — |
+| `SaveDefaultLiveStreamSettingsAsync` | POST | `/api/v1.2/customer/default_livestream_settings` | — |
+| `SaveDropboxTokenAsync` | POST | `/api/v1.2/customer/savedropboxtoken` | `dropbox_token`, `expires`, `meeting_id`, `refresh_token` |
+| `SaveOneDriveTokenAsync` | POST | `/api/v1.2/customer/saveonedrivetoken` | `expires_in`, `meeting_id`, `onedrive_token`, `refresh_token` |
+| `SaveDefaultStorageAsync` | POST | `/api/v1.2/customer/save_default_storage` | `default_recording_storage` |
+| `OneDriveAuthAsync` | POST | `/api/v1.2/customer/onedriveauth` | `code`, `code_verifier`, `grant_type`, `redirect_uri`, `refresh_token` |
+| `LogoutCloudProvidersAsync` | POST | `/api/v1.2/customer/logoutCloudProviders` | `provider` |
+
+#### Recordings (`client.Recordings`)
+
+| Method | HTTP | Path | Required fields |
+|---|---|---|---|
+| `ListRecordingsAsync` | POST | `/api/v1.2/customer/videorecordinglist` | — |
+| `DeleteRecordingAsync` | POST | `/api/v1.2/customer/deleterecording` | `recording_id` |
+| `GetRecordingAsync` | POST | `/api/v1.2/customer/getsinglerecording` | `recording_id` |
+| `ListTranscriptionsAsync` | POST | `/api/v1.2/customer/transcriptionslist` | — |
+| `ViewTranscriptionAsync` | POST | `/api/v1.2/customer/viewtranscription` | `transcription_id` |
+| `GetTranscriptionQuotaAsync` | POST | `/api/v1.2/customer/transcriptionquota` | — |
+
+#### Analytics (`client.Analytics`)
+
+| Method | HTTP | Path | Required fields |
+|---|---|---|---|
+| `ListAnalyticsAsync` | POST | `/api/v1.2/customer/analytics` | — |
+| `UsageAnalyticsAsync` | POST | `/api/v1.2/customer/usage_analytics` | — |
+| `MeetingAnalyticsAsync` | POST | `/api/v1.2/customer/meeting_analytics` | `meeting_id` |
+| `MeetingFeedbackAsync` | POST | `/api/v1.2/customer/meeting_feedback` | — |
+| `MeetingAnalyticsV13Async` | POST | `/api/v1.3/customer/meeting_analytics` | `meeting_id` |
+
+#### Webinars (`client.Webinars`)
+
+| Method | HTTP | Path | Required fields |
+|---|---|---|---|
+| `ScheduleWebinarAsync` | POST | `/api/v1.2/webinar/schedule` | `startAt`, `endAt` |
+| `ViewWebinarAsync` | POST | `/api/v1.2/webinar/view` | `room` |
+| `ListWebinarsAsync` | POST | `/api/v1.2/webinar/list` | — |
+| `DeleteWebinarAsync` | POST | `/api/v1.2/webinar/delete` | `room` |
+| `WebinarTokenAsync` | POST | `/api/v1.2/webinar/token` | `room` |
+| `CreateRegistrantAsync` | POST | `/api/v1.2/webinar/registrants/create` | `room`, `email`, `first_name` |
+| `ListRegistrantsAsync` | POST | `/api/v1.2/webinar/registrants/list` | `room` |
+| `ViewRegistrationAsync` | POST | `/api/v1.2/webinar/registration/view` | — |
+| `UpdateRegistrationAsync` 📎 | POST | `/api/v1.2/webinar/registration/update` | — |
+| `UploadRegistrationMediaAsync` 📎 | POST | `/api/v1.2/webinar/registration/media` | `kind`, `file` |
+| `ViewRegistrantAsync` | POST | `/api/v1.2/webinar/registrants/view` | — |
+| `DeleteRegistrantsAsync` | POST | `/api/v1.2/webinar/registrants/delete` | — |
+| `ResendRegistrantEmailAsync` | POST | `/api/v1.2/webinar/registrants/resend` | — |
+| `ImportRegistrantsAsync` | POST | `/api/v1.2/webinar/registrants/import` | — |
+| `ExportRegistrantsAsync` (returns CSV `string`) | POST | `/api/v1.2/webinar/registrants/export` | — |
+| `ListWebinarPaymentsAsync` | POST | `/api/v1.2/webinar/payments/list` | — |
+| `ListParticipantsAsync` | POST | `/api/v1.2/webinar/participants/list` | — |
+| `AddParticipantAsync` | POST | `/api/v1.2/webinar/participants/add` | `name`, `role` |
+| `UpdateParticipantAsync` | POST | `/api/v1.2/webinar/participants/update` | — |
+| `RemoveParticipantAsync` | POST | `/api/v1.2/webinar/participants/remove` | — |
+
+📎 takes a file field (sent as `multipart/form-data`, see [Uploads](#uploads-and-csv-exports)).
+
+`GetTimezonesAsync` and `GetCountriesAsync` need the access token, so log in first. For `AddContactsToGroupAsync` and `RemoveContactsFromGroupAsync`, `contact_id` is an array or list of contact IDs (`contact_id = new[] { 11, 12 }`); a single ID is wrapped into an array.
+
+Anything not listed can be called with `client.SendAsync(HttpMethod.Post, "path/under/api/v1.2", body)`.
+
+## Upgrading from 1.0
+
+`MHApiService` and the `Type` classes keep working unchanged and are marked `[Obsolete]`. `MHApiService` now also accepts an `HttpClient` and a base URL: `new MHApiService(httpClient, "https://api.meethour.io")`.
+
+| 1.0 (`MHApiService`) | 1.1 (`MeetHourClient`) |
+|---|---|
+| `Login<T>(Login)` | `Auth.LoginAsync(...)` / `LoginAsync(username, password)` |
+| `RefreshToken<T>(token, RefreshToken)` | `Auth.RefreshTokenAsync()` (or automatic on 401) |
+| `UserDetails<T>(token, UserDetails)` | `Account.GetUserDetailsAsync(...)` |
+| `TimeZone<T>(token, TimeZone)` | `Utility.GetTimezonesAsync()` |
+| `AddContact<T>` / `Contact<T>` / `EditContact<T>` | `Contacts.AddContactAsync` / `ListContactsAsync` / `EditContactAsync` |
+| `ScheduleMeeting<T>` / `EditMeeting<T>` / `ViewMeeting<T>` | `Meetings.ScheduleMeetingAsync` / `EditMeetingAsync` / `ViewMeetingAsync` |
+| `UpcomingMeetings<T>` / `CompletedMeetings<T>` / `MissedMeetings<T>` | `Meetings.UpcomingMeetingsAsync` / `CompletedMeetingsAsync` / `MissedMeetingsAsync` |
+| `ArchiveMeetings<T>` | `Meetings.ArchiveMeetingAsync` |
+| `GenerateJwt<T>` | `Meetings.GenerateJwtAsync` |
+| `RecordingsList<T>` | `Recordings.ListRecordingsAsync` |
+
+To schedule a weekly meeting with the 1.0 types, set `WeeklyWeekDaysList` (1 = Sunday … 7 = Saturday); it is sent as the array the API expects and wins over the old `int` `WeeklyWeekDays`:
+
+```csharp
+var schedule = new ScheduleMeeting("Standup", "123456", "UTC", "24-12-2026", "10:00", "AM", 1, true, "Local",
+    durationHr: 0, durationMin: 30, isRecurring: "1", recurringType: "weekly", repeatInterval: 1,
+    endBy: "END_TIMES", endTimes: 10)
+{
+    WeeklyWeekDaysList = new[] { 2, 4 }, // Monday and Wednesday
+};
+```
+
+Fixes in the 1.0 types (1.0.2, included in 1.1.0):
+
+- `EditContact` sends `is_show_portal` (it sent `isshowportal`, which the API ignored). The constructor order is `new EditContact("CONTACT_ID", "COUNTRY_CODE", "EMAIL", "FIRSTNAME", "LASTNAME", true, "PHONE", null)`, where `true` shows the contact in the portal.
+- `new ArchiveMeetings("MEETING_ID")` archives by the meeting's `meeting_id`; `new ArchiveMeetings(id)` still sends the internal numeric `id`. `SendCalendarInvite` is optional.
+- `AddContacResponse.success` is a `bool` and `code` an `int`, like the other response types (deserializing the API's `true` used to throw). Use `if (response.success)`.
+- `ScheduleMeeting` no longer writes the request body, passcode included, to the console.
+- The package no longer depends on Newtonsoft.Json.
+
+Differences: the new client throws `MeetHourApiException` instead of printing the error and returning `default`, and the token lives on the client instead of being passed to every call.
+
+## Development
+
+```bash
+dotnet test
+```
+
+Building needs the .NET 11 SDK (it also builds the `net10.0` and `netstandard2.0` targets). On Windows the tests also run on .NET Framework 4.7.2; elsewhere you can compile that target with `dotnet build tests/MeetHour.Tests -p:IncludeNetFramework=true`.
+
+The live smoke test runs only when `MEETHOUR_CLIENT_ID`, `MEETHOUR_CLIENT_SECRET`, `MEETHOUR_USERNAME` and `MEETHOUR_PASSWORD` are set in the environment or in an uncommitted `.env` file at the repo root (`MEETHOUR_BASE_URL` is optional). It only logs in and reads data.
+
+To check Native AOT locally:
+
+```bash
+dotnet publish samples/AotSmoke -c Release -f net10.0 -o aot-out && ./aot-out/AotSmoke
+```
+
+```bash
+dotnet run samples/FileBasedApp/app.cs
+```
+
+After changing `spec/endpoints.json`, regenerate the endpoint code:
+
+```bash
+python3 tools/generate_endpoints.py spec/endpoints.json meethour/Client/Generated
+```

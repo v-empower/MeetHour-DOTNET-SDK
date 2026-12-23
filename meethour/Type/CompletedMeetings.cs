@@ -15,11 +15,11 @@ public class CompletedMeetings
     }
     public object Prepare()
     {
-        return new
+        return LegacyBody.WithOptional(new
         {
             limit = Limit,
             page = Page,
             show_all = ShowAll
-        };
+        });
     }
 }

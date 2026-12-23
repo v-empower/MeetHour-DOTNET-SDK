@@ -14,13 +14,13 @@ public class GenerateJwt
         }
     public object Prepare()
     {
-        return new
+        return LegacyBody.WithOptional(new
         {
             meeting_id = MeetingId,
             contact_id = ContactId,
             ui_config = UiConfig,
             config = Config
-        };
+        });
     }
 
 

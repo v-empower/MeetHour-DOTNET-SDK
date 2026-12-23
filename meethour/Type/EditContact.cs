@@ -23,16 +23,16 @@ public class EditContact
     }
     public object Prepare()
     {
-        return new
+        return LegacyBody.WithOptional(new
         {
             contact_id = ContactId,
             country_code = CountryCode,
             email = Email,
             firstname = FirstName,
             lastname = LastName,
-            isshowportal = IsShowPortal,
+            is_show_portal = IsShowPortal,
             phone = Phone,
             image = Image
-        };
+        });
     }
 }

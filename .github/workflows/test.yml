@@ -1,0 +1,101 @@
+name: test
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Newest .NET (STS), runs the net11.0 build.
+          - name: .NET 11 (latest) / ubuntu
+            os: ubuntu-latest
+            framework: net11.0
+          # Current LTS, the oldest .NET still in support; runs the net10.0 build.
+          - name: .NET 10 (LTS) / ubuntu
+            os: ubuntu-latest
+            framework: net10.0
+          # .NET Framework 4.7.2 consumes the netstandard2.0 build.
+          - name: .NET Framework 4.7.2 / windows
+            os: windows-latest
+            framework: net472
+          - name: .NET 11 (latest) / windows
+            os: windows-latest
+            framework: net11.0
+          - name: .NET 11 (latest) / macos
+            os: macos-latest
+            framework: net11.0
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+
+      - name: Restore
+        run: dotnet restore meethour.sln
+
+      - name: Build (all library targets)
+        run: dotnet build meethour.sln --no-restore -c Release
+
+      - name: Test (${{ matrix.framework }})
+        run: dotnet test tests/MeetHour.Tests/MeetHour.Tests.csproj --no-build -c Release -f ${{ matrix.framework }} --logger "console;verbosity=normal"
+
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - name: Pack
+        run: dotnet pack meethour/meethour.csproj -c Release -o artifacts
+      - name: Check package targets
+        shell: bash
+        run: |
+          unzip -l artifacts/meethour.*.nupkg | tee contents.txt
+          for tfm in net11.0 net10.0 netstandard2.0; do grep -q "lib/$tfm/meethour.dll" contents.txt || { echo "missing lib/$tfm"; exit 1; }; done
+
+  # Reflection-based JSON serialization off: JIT run, Native AOT publish (IL warnings are errors) and a file-based app.
+  aot:
+    name: Native AOT / ${{ matrix.framework }} / ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest]
+        framework: [net10.0, net11.0]
+        include:
+          - os: windows-latest
+            framework: net11.0
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            10.0.x
+            11.0.x
+      - name: Run with reflection-based serialization disabled (JIT)
+        run: dotnet run --project samples/AotSmoke -c Release -f ${{ matrix.framework }}
+      - name: Publish Native AOT
+        run: dotnet publish samples/AotSmoke -c Release -f ${{ matrix.framework }} -o aot-out
+      - name: Run Native AOT binary
+        shell: bash
+        run: if [ -f aot-out/AotSmoke.exe ]; then ./aot-out/AotSmoke.exe; else ./aot-out/AotSmoke; fi
+      - name: Run as a file-based app (dotnet run app.cs)
+        run: dotnet run samples/FileBasedApp/app.cs

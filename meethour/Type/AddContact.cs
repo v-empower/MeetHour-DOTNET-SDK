@@ -22,7 +22,7 @@ public class AddContact
         public object Prepare()
         {
        
-        return new
+        return LegacyBody.WithOptional(new
             {
                 firstname = firstname,
                 email = email,
@@ -31,7 +31,7 @@ public class AddContact
                 country_code = country_code,
                 image = image,
                 is_show_portal = is_show_portal
-            };
+            });
         }
     }
     
