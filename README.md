@@ -40,9 +40,11 @@ CI runs the tests on .NET 11 and .NET 10 (Linux, Windows, macOS) and on .NET Fra
 
 API documentation: https://docs.v-empower.com/docs/MeetHour-API/
 
+Example app (ASP.NET): https://github.com/v-empower/MeetHour-Web-MobileSDKs/tree/master/Web/Dotnet/Asp
+
 ## Quick start
 
-1. Sign up at https://meethour.io for the Developer plan (or higher) and copy your client id and secret from **Developers** in the dashboard.
+1. Sign up at https://meethour.io for the Developer plan (or higher). The free trial is 2 days without a card, or 5 days if you add a card. Then copy your client id and secret from **Developers** in the dashboard.
 2. Create one `MeetHourClient`, log in, and call any endpoint.
 
 ```csharp
@@ -482,6 +484,14 @@ var schedule = new ScheduleMeeting("Standup", "123456", "UTC", "24-12-2026", "10
     WeeklyWeekDaysList = new[] { 2, 4 }, // Monday and Wednesday
 };
 ```
+
+Fixes in the 1.0 types (1.0.2, included in 1.1.0):
+
+- `EditContact` sends `is_show_portal` (it sent `isshowportal`, which the API ignored). The constructor order is `new EditContact("CONTACT_ID", "COUNTRY_CODE", "EMAIL", "FIRSTNAME", "LASTNAME", true, "PHONE", null)`, where `true` shows the contact in the portal.
+- `new ArchiveMeetings("MEETING_ID")` archives by the meeting's `meeting_id`; `new ArchiveMeetings(id)` still sends the internal numeric `id`. `SendCalendarInvite` is optional.
+- `AddContacResponse.success` is a `bool` and `code` an `int`, like the other response types (deserializing the API's `true` used to throw). Use `if (response.success)`.
+- `ScheduleMeeting` no longer writes the request body, passcode included, to the console.
+- The package no longer depends on Newtonsoft.Json.
 
 Differences: the new client throws `MeetHourApiException` instead of printing the error and returning `default`, and the token lives on the client instead of being passed to every call.
 

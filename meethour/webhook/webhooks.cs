@@ -72,7 +72,7 @@ namespace meethour.webhook
                 if (eventTypeObj is string s) eventType = s;
                 else if (eventTypeObj is JsonElement el && el.ValueKind == JsonValueKind.String) eventType = el.GetString();
             }
-            if (eventType != null)
+            if (!string.IsNullOrEmpty(eventType))
             {
                 return eventType switch
                 {

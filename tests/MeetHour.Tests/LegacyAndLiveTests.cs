@@ -64,6 +64,42 @@ public class LegacyServiceTests
         await service.UpcomingMeetings<JsonElement>("t", new UpcomingMeetings());
         Assert.Equal("https://staging.example.com/api/v1.2/meeting/upcomingmeetings", handler.Requests[0].Url);
     }
+
+    [Fact]
+    public void EditContact_sends_is_show_portal()
+    {
+        var body = JsonNode.Parse(JsonSerializer.Serialize(new EditContact("12", "IN", "a@example.com", "A", "B", true, "123").Prepare()))!.AsObject();
+        Assert.True((bool)body["is_show_portal"]!);
+        Assert.False(body.ContainsKey("isshowportal"));
+        Assert.Equal("12", (string)body["contact_id"]!);
+    }
+
+    [Fact]
+    public async Task ArchiveMeetings_sends_meeting_id_or_the_numeric_id()
+    {
+        var handler = new MockHandler();
+        var service = new MHApiService(new HttpClient(handler));
+
+        await service.ArchiveMeetings<JsonElement>("t", new ArchiveMeetings("MH123") { SendCalendarInvite = 1 });
+        await service.ArchiveMeetings<JsonElement>("t", new ArchiveMeetings(42));
+
+        var byMeetingId = JsonNode.Parse(handler.Requests[0].Body!)!.AsObject();
+        Assert.Equal("MH123", (string)byMeetingId["meeting_id"]!);
+        Assert.Equal(1, (int)byMeetingId["send_calendar_invite"]!);
+        Assert.False(byMeetingId.ContainsKey("id"));
+        var byId = JsonNode.Parse(handler.Requests[1].Body!)!.AsObject();
+        Assert.Equal(42, (int)byId["id"]!);
+        Assert.False(byId.ContainsKey("meeting_id"));
+        Assert.False(byId.ContainsKey("send_calendar_invite"));
+    }
+
+    [Fact]
+    public void AddContacResponse_reads_boolean_success_and_int_code()
+    {
+        var response = JsonSerializer.Deserialize<AddContacResponse>("{\"success\":true,\"code\":200,\"message\":\"ok\",\"data\":{}}")!;
+        Assert.True(response.success);
+        Assert.Equal(200, response.code);
+    }
 }
 
 /// <summary>

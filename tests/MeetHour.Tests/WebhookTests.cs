@@ -66,12 +66,25 @@ public class WebhookTests
     [Theory]
     [InlineData("X-Signature")]
     [InlineData("x-signature")]
+    [InlineData("HTTP_X_SIGNATURE")]
     [InlineData("HTTP_MEETHOUR_SIGNATURE")]
     public void Legacy_handler_accepts_signature_headers(string header)
     {
         var result = new WebhookHandler(Secret).HandleRequest(Body, new Dictionary<string, string> { [header] = Signature });
         Assert.Equal(true, result["status"]);
         Assert.Equal(200, result["code"]);
+        Assert.Equal("Join meeting event processed", result["message"]);
+    }
+
+    [Fact]
+    public void Legacy_handler_rejects_missing_signature_and_signature_of_another_body()
+    {
+        var missing = new WebhookHandler(Secret).HandleRequest(Body, new Dictionary<string, string> { ["Content-Type"] = "application/json" });
+        Assert.Equal(false, missing["status"]);
+        Assert.Equal(400, missing["code"]);
+        var other = new WebhookHandler(Secret).HandleRequest(Body, new Dictionary<string, string> { ["X-Signature"] = MeetHourWebhooks.ComputeSignature(Body + "x", Secret) });
+        Assert.Equal(false, other["status"]);
+        Assert.Equal(400, other["code"]);
     }
 
     [Fact]

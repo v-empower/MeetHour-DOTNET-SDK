@@ -21,14 +21,18 @@
 
 ### Changed
 - Targets `net11.0` (latest), `net10.0` (current LTS) and `netstandard2.0` for .NET Framework 4.6.2+ and older .NET Core (was `net7.0`).
-- Newtonsoft.Json 13.0.4; System.Text.Json 11.0.1 for the `netstandard2.0` target.
+- No longer depends on Newtonsoft.Json (the code uses System.Text.Json); System.Text.Json 11.0.1 for the `netstandard2.0` target.
 - `MHApiService` is marked `[Obsolete]` but keeps working; its base URL and API version are now per instance, and it accepts an `HttpClient`.
 - `MHApiService` no longer prints the schedule-meeting request body to the console.
 - The contact search URL in `MHApiService` now includes `/api/v1.2/`.
-- `meethour.webhook.WebhookHandler` reads the `X-Signature` header (the old `HTTP_MEETHOUR_SIGNATURE` key still works) and compares in constant time.
+- `meethour.webhook.WebhookHandler` reads the `X-Signature` header, case-insensitively (`HTTP_X_SIGNATURE` and the old `HTTP_MEETHOUR_SIGNATURE` key still work) and compares in constant time.
 
 ### Fixed
 - `meethour.webhook.WebhookHandler` rejected every valid event as "Event type missing" because `event_type` was read as a string from a `JsonElement`.
+- `EditContact` sends `is_show_portal`; it sent `isshowportal`, which the API ignored.
+- `AddContacResponse.success` is a `bool` and `code` an `int`, like the other response types; deserializing the API's `true` threw a `JsonException`. Code that compared `success == "true"` must use `if (response.success)`.
+- `ArchiveMeetings(string meetingId)` archives by the meeting's `meeting_id`; `ArchiveMeetings(int? id)` still sends `id`. New optional `SendCalendarInvite`.
+- README: the trial is 2 days without a card, or 5 days with a card; corrected `EditContact` and `ArchiveMeetings` examples; link to the ASP.NET example app.
 
 ### Webinar registration and participants
 - New webinar methods: `ViewRegistrationAsync`, `UpdateRegistrationAsync`, `UploadRegistrationMediaAsync`, `ViewRegistrantAsync`, `DeleteRegistrantsAsync`, `ResendRegistrantEmailAsync`, `ImportRegistrantsAsync`, `ExportRegistrantsAsync`, `ListWebinarPaymentsAsync`, and `ListParticipantsAsync`, `AddParticipantAsync`, `UpdateParticipantAsync`, `RemoveParticipantAsync` (available once portal PR #1581 is deployed).
