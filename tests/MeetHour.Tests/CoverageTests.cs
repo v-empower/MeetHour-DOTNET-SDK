@@ -56,7 +56,6 @@ public class CoverageTests
             Assert.Equal(Spec.Strings(e, "optional"), def.Optional);
             Assert.Equal(e.TryGetProperty("multipart", out _) ? Spec.Strings(e, "multipart") : Array.Empty<string>(), def.Multipart);
             Assert.Equal(e.TryGetProperty("response", out var resp) && resp.GetString() == "text", def.TextResponse);
-            Assert.Equal(e.TryGetProperty("pending", out var pend) ? pend.GetString() : null, def.Pending);
         }
     }
 

@@ -124,14 +124,6 @@ public class WebinarRegistrationTests
     }
 
     [Fact]
-    public void Participant_methods_are_marked_pending()
-    {
-        foreach (var name in new[] { "listParticipants", "addParticipant", "updateParticipant", "removeParticipant" })
-            Assert.Equal("portal PR #1581", EndpointCatalog.All.Single(e => e.Name == name).Pending);
-        Assert.Null(EndpointCatalog.ViewRegistration.Pending);
-    }
-
-    [Fact]
     public async Task Update_registration_without_a_file_sends_nested_json()
     {
         var (client, handler) = Create();

@@ -227,13 +227,13 @@ namespace MeetHour
         /// <summary>POST webinar/payments/list</summary>
         public static readonly EndpointDefinition ListWebinarPayments = new EndpointDefinition("webinars", "listWebinarPayments", "POST", "webinar/payments/list", true, true, System.Array.Empty<string>(), new[] { "room", "meeting_id" });
         /// <summary>POST webinar/participants/list</summary>
-        public static readonly EndpointDefinition ListParticipants = new EndpointDefinition("webinars", "listParticipants", "POST", "webinar/participants/list", true, true, System.Array.Empty<string>(), new[] { "room", "meeting_id" }, pending: "portal PR #1581");
+        public static readonly EndpointDefinition ListParticipants = new EndpointDefinition("webinars", "listParticipants", "POST", "webinar/participants/list", true, true, System.Array.Empty<string>(), new[] { "room", "meeting_id" });
         /// <summary>POST webinar/participants/add</summary>
-        public static readonly EndpointDefinition AddParticipant = new EndpointDefinition("webinars", "addParticipant", "POST", "webinar/participants/add", true, true, new[] { "name", "role" }, new[] { "room", "meeting_id", "email", "initial_destination", "id", "notify" }, pending: "portal PR #1581");
+        public static readonly EndpointDefinition AddParticipant = new EndpointDefinition("webinars", "addParticipant", "POST", "webinar/participants/add", true, true, new[] { "name", "role" }, new[] { "room", "meeting_id", "email", "initial_destination", "id", "notify" });
         /// <summary>POST webinar/participants/update</summary>
-        public static readonly EndpointDefinition UpdateParticipant = new EndpointDefinition("webinars", "updateParticipant", "POST", "webinar/participants/update", true, true, System.Array.Empty<string>(), new[] { "room", "meeting_id", "participant_id", "email", "role", "initial_destination", "name", "notify" }, pending: "portal PR #1581");
+        public static readonly EndpointDefinition UpdateParticipant = new EndpointDefinition("webinars", "updateParticipant", "POST", "webinar/participants/update", true, true, System.Array.Empty<string>(), new[] { "room", "meeting_id", "participant_id", "email", "role", "initial_destination", "name", "notify" });
         /// <summary>POST webinar/participants/remove</summary>
-        public static readonly EndpointDefinition RemoveParticipant = new EndpointDefinition("webinars", "removeParticipant", "POST", "webinar/participants/remove", true, true, System.Array.Empty<string>(), new[] { "room", "meeting_id", "participant_id", "email", "notify" }, pending: "portal PR #1581");
+        public static readonly EndpointDefinition RemoveParticipant = new EndpointDefinition("webinars", "removeParticipant", "POST", "webinar/participants/remove", true, true, System.Array.Empty<string>(), new[] { "room", "meeting_id", "participant_id", "email", "notify" });
         /// <summary>POST api/v1.3/customer/meeting_analytics (unversioned)</summary>
         public static readonly EndpointDefinition MeetingAnalyticsV13 = new EndpointDefinition("analytics", "meetingAnalyticsV13", "POST", "api/v1.3/customer/meeting_analytics", false, true, new[] { "meeting_id" }, new[] { "date" });
 

@@ -37,16 +37,12 @@ namespace MeetHour
         /// <summary>Whether the endpoint answers with text (e.g. CSV) instead of JSON.</summary>
         public bool TextResponse { get; }
 
-        /// <summary>When set, the server change this endpoint needs (e.g. a portal PR) is not deployed everywhere yet.</summary>
-        public string? Pending { get; }
-
         /// <summary>Creates a definition.</summary>
         public EndpointDefinition(string module, string name, string http, string path, bool versioned, bool auth, string[] required, string[] optional,
-            string[]? multipart = null, bool textResponse = false, string? pending = null)
+            string[]? multipart = null, bool textResponse = false)
         {
             Multipart = multipart ?? System.Array.Empty<string>();
             TextResponse = textResponse;
-            Pending = pending;
             Module = module;
             Name = name;
             Http = http;

@@ -167,8 +167,6 @@ string csv = await client.Webinars.ExportRegistrantsAsync(new { room });
 File.WriteAllText("registrants.csv", csv);
 ```
 
-The webinar participant methods (`ListParticipantsAsync`, `AddParticipantAsync`, `UpdateParticipantAsync`, `RemoveParticipantAsync`) are available once portal PR #1581 is deployed on the server. Until then the server answers them with an error, which the SDK raises as `MeetHourApiException`.
-
 ### Native AOT, trimming and file-based apps
 
 The `net10.0` and `net11.0` builds are marked `IsAotCompatible` and `IsTrimmable`, and the SDK does not use reflection-based JSON serialization for its own work. That matters for Native AOT, trimmed apps and .NET file-based apps (`dotnet run app.cs`, which default to `PublishAot=true`), where reflection-based serialization is switched off.
@@ -446,12 +444,12 @@ All 114 public v1.2 endpoints. Endpoints used only by Meet Hour's own apps and c
 | `ImportRegistrantsAsync` | POST | `/api/v1.2/webinar/registrants/import` | — |
 | `ExportRegistrantsAsync` (returns CSV `string`) | POST | `/api/v1.2/webinar/registrants/export` | — |
 | `ListWebinarPaymentsAsync` | POST | `/api/v1.2/webinar/payments/list` | — |
-| `ListParticipantsAsync` ⏳ | POST | `/api/v1.2/webinar/participants/list` | — |
-| `AddParticipantAsync` ⏳ | POST | `/api/v1.2/webinar/participants/add` | `name`, `role` |
-| `UpdateParticipantAsync` ⏳ | POST | `/api/v1.2/webinar/participants/update` | — |
-| `RemoveParticipantAsync` ⏳ | POST | `/api/v1.2/webinar/participants/remove` | — |
+| `ListParticipantsAsync` | POST | `/api/v1.2/webinar/participants/list` | — |
+| `AddParticipantAsync` | POST | `/api/v1.2/webinar/participants/add` | `name`, `role` |
+| `UpdateParticipantAsync` | POST | `/api/v1.2/webinar/participants/update` | — |
+| `RemoveParticipantAsync` | POST | `/api/v1.2/webinar/participants/remove` | — |
 
-📎 takes a file field (sent as `multipart/form-data`, see [Uploads](#uploads-and-csv-exports)). ⏳ available once portal PR #1581 (webinar participants) is deployed on the server.
+📎 takes a file field (sent as `multipart/form-data`, see [Uploads](#uploads-and-csv-exports)).
 
 `GetTimezonesAsync` and `GetCountriesAsync` need the access token, so log in first. For `AddContactsToGroupAsync` and `RemoveContactsFromGroupAsync`, `contact_id` is an array or list of contact IDs (`contact_id = new[] { 11, 12 }`); a single ID is wrapped into an array.
 

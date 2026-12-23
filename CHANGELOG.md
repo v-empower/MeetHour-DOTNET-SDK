@@ -35,11 +35,11 @@
 - README: the trial is 2 days without a card, or 5 days with a card; corrected `EditContact` and `ArchiveMeetings` examples; link to the ASP.NET example app.
 
 ### Webinar registration and participants
-- New webinar methods: `ViewRegistrationAsync`, `UpdateRegistrationAsync`, `UploadRegistrationMediaAsync`, `ViewRegistrantAsync`, `DeleteRegistrantsAsync`, `ResendRegistrantEmailAsync`, `ImportRegistrantsAsync`, `ExportRegistrantsAsync`, `ListWebinarPaymentsAsync`, and `ListParticipantsAsync`, `AddParticipantAsync`, `UpdateParticipantAsync`, `RemoveParticipantAsync` (available once portal PR #1581 is deployed).
+- New webinar methods: `ViewRegistrationAsync`, `UpdateRegistrationAsync`, `UploadRegistrationMediaAsync`, `ViewRegistrantAsync`, `DeleteRegistrantsAsync`, `ResendRegistrantEmailAsync`, `ImportRegistrantsAsync`, `ExportRegistrantsAsync`, `ListWebinarPaymentsAsync`, and `ListParticipantsAsync`, `AddParticipantAsync`, `UpdateParticipantAsync`, `RemoveParticipantAsync`.
 - `ScheduleWebinarAsync` accepts optional `registration` and `notify` (default false).
 - File uploads: `MeetHourFile` (`FromPath`, `FromBytes`, `FromStream`); file fields also accept a path, `FileInfo`, `Stream` or `byte[]`. With a file present the request is `multipart/form-data`, with other fields as form fields in bracket notation.
 - Text responses: `ExportRegistrantsAsync` returns the CSV as a `string`; `MeetHourClient.SendTextAsync` for any text endpoint. Errors still throw `MeetHourApiException`.
-- `EndpointDefinition` gains `Multipart`, `TextResponse` and `Pending`.
+- `EndpointDefinition` gains `Multipart` and `TextResponse`.
 
 ### Removed
 - Visitors mode on meetings: `enable_visitors_mode`, `visitors_toggle_mode` and `visitors_auto_promote` are no longer listed for schedule meeting and edit meeting (as top-level fields, `meeting_settings` keys or `options[]` entries). The API accepts and ignores them, so existing code that still sends them keeps working. No 1.0 `Type` class had these fields, so no public signature changed. `allow_join_before_host` and webinar `setup.visitors` are unchanged.

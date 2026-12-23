@@ -764,25 +764,25 @@ namespace MeetHour
         public Task<JsonElement> ListWebinarPaymentsAsync(object? body = null, CancellationToken cancellationToken = default)
             => _client.SendAsync(EndpointCatalog.ListWebinarPayments, body, cancellationToken);
 
-        /// <summary>POST webinar/participants/list. Required: none. Available once portal PR #1581 is deployed on the server.</summary>
+        /// <summary>POST webinar/participants/list. Required: none.</summary>
         /// <param name="body">Dictionary, JsonObject, anonymous object or request record. Extra keys are sent as given.</param>
         /// <param name="cancellationToken">Cancels the request.</param>
         public Task<JsonElement> ListParticipantsAsync(object? body = null, CancellationToken cancellationToken = default)
             => _client.SendAsync(EndpointCatalog.ListParticipants, body, cancellationToken);
 
-        /// <summary>POST webinar/participants/add. Required: name, role. Available once portal PR #1581 is deployed on the server.</summary>
+        /// <summary>POST webinar/participants/add. Required: name, role.</summary>
         /// <param name="body">Dictionary, JsonObject, anonymous object or request record. Extra keys are sent as given.</param>
         /// <param name="cancellationToken">Cancels the request.</param>
         public Task<JsonElement> AddParticipantAsync(object? body, CancellationToken cancellationToken = default)
             => _client.SendAsync(EndpointCatalog.AddParticipant, body, cancellationToken);
 
-        /// <summary>POST webinar/participants/update. Required: none. Available once portal PR #1581 is deployed on the server.</summary>
+        /// <summary>POST webinar/participants/update. Required: none.</summary>
         /// <param name="body">Dictionary, JsonObject, anonymous object or request record. Extra keys are sent as given.</param>
         /// <param name="cancellationToken">Cancels the request.</param>
         public Task<JsonElement> UpdateParticipantAsync(object? body = null, CancellationToken cancellationToken = default)
             => _client.SendAsync(EndpointCatalog.UpdateParticipant, body, cancellationToken);
 
-        /// <summary>POST webinar/participants/remove. Required: none. Available once portal PR #1581 is deployed on the server.</summary>
+        /// <summary>POST webinar/participants/remove. Required: none.</summary>
         /// <param name="body">Dictionary, JsonObject, anonymous object or request record. Extra keys are sent as given.</param>
         /// <param name="cancellationToken">Cancels the request.</param>
         public Task<JsonElement> RemoveParticipantAsync(object? body = null, CancellationToken cancellationToken = default)

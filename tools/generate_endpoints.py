@@ -15,7 +15,6 @@ def extra(e):
     parts = []
     if e.get("multipart"): parts.append(f"multipart: {lit(e['multipart'])}")
     if e.get("response") == "text": parts.append("textResponse: true")
-    if e.get("pending"): parts.append(f"pending: {json.dumps(e['pending'])}")
     return (", " + ", ".join(parts)) if parts else ""
 
 def is_text(e): return e.get("response") == "text"
@@ -47,8 +46,6 @@ def doc(e):
         notes += " File field(s): " + ", ".join(e["multipart"]) + " (MeetHourFile, file path, FileInfo, Stream or byte[]); with a file the request is sent as multipart/form-data."
     if is_text(e):
         notes += " Returns the response body as text (CSV), not JSON."
-    if e.get("pending"):
-        notes += f" Available once {e['pending']} is deployed on the server."
     lines = [f"        /// <summary>{e['http']} {e['path']}. Required: {req}.{notes}</summary>",
             "        /// <param name=\"body\">Dictionary, JsonObject, anonymous object or request record. Extra keys are sent as given.</param>",
             "        /// <param name=\"cancellationToken\">Cancels the request.</param>"]
