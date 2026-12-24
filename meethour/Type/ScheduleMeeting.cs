@@ -30,6 +30,13 @@ public class ScheduleMeeting
     public string? RecurringType { get; set; }
     public int? RepeatInterval { get; set; }
     public int? WeeklyWeekDays { get; set; }
+    /// <summary>
+    /// Optional. Video quality for this meeting: "auto", "1080" (Full HD), "2160" (Ultra HD / 4K), or "" for the
+    /// account's Config Settings. Null (default) is not sent. 1080 / 2160 need the meeting owner's plan
+    /// (Developer, Webinar, Enterprise, Enterprise Self Host) or exclusive access, otherwise the API answers code
+    /// 1151; an unknown value answers 1152.
+    /// </summary>
+    public string? VideoQuality { get; set; }
 
     public ScheduleMeeting(string meetingName,string passcode,string timezone,string meetingDate,string meetingTime,string meetingMeridiem,int sendCalendarInvite,bool isShowPortal, string defaultRecordingStorage, string? agenda = null, object? attend = null, int? durationHr = null,int? durationMin = null, int? enablePreRegistration = null, string? endBy = null, string? endDateTime = null, int? endTimes = null, object? groups = null, object? hostUsers = null, string? isRecurring = null, string? meetingAgenda = null, string? meetingTopic = null, string? monthlyBy = null, string? monthlyByDay = null, string? monthlyByWeekday = null, string? monthlyByWeekdayIndex = null, object? options = null, string? recurringType = null, int? repeatInterval = null, int? weeklyWeekDays = null)
     {
@@ -66,7 +73,7 @@ public class ScheduleMeeting
     }
     public object Prepare()
     {
-        return new
+        return WithVideoQuality(new
         {
             meeting_name = MeetingName,
             passcode = Passcode,
@@ -98,6 +105,18 @@ public class ScheduleMeeting
             recurring_type = RecurringType,
             repeat_interval = RepeatInterval,
             weeklyWeekDays = WeeklyWeekDays
-        };
+        });
+    }
+
+    // Adds video_quality only when it is set, so an unset value never clears the meeting's saved choice.
+    private object WithVideoQuality(object body)
+    {
+        if (VideoQuality == null)
+        {
+            return body;
+        }
+        var fields = body.GetType().GetProperties().ToDictionary(p => p.Name, p => p.GetValue(body));
+        fields["video_quality"] = VideoQuality;
+        return fields;
     }
 }

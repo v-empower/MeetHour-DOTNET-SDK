@@ -84,6 +84,25 @@ Provide your credentials in the constructor of Login object and hit the login ap
     Console.ReadKey();
 ```
 
+### Full HD / Ultra HD video
+
+`ScheduleMeeting` and `EditMeeting` have an optional `VideoQuality`: `"1080"` (Full HD), `"2160"` (Ultra HD / 4K), `"auto"`, or `""` to use the account's Config Settings. Leave it `null` on edit to keep the saved value. Full HD / Ultra HD need the meeting owner's plan (Developer, Webinar, Enterprise or Enterprise Self Host) or exclusive access from Meet Hour; otherwise the API answers code `1151` (an unknown value answers `1152`).
+
+```csharp
+var meeting = new ScheduleMeeting("Product demo", "123456", "America/New_York", "15-01-2027", "10:00", "AM", 0, false, "Dropbox");
+meeting.VideoQuality = "1080"; // Full HD
+var result = await apiService.ScheduleMeeting<ScheduleMeetingResponse>(token, meeting);
+if (result.code == 1151)
+    Console.WriteLine("This plan does not include Full HD / Ultra HD");
+
+// Start a join token in Ultra HD: a starting quality and ceiling, not a lock
+// (720, 480, 360 or 240 still lock the meeting to that quality).
+var jwtObject = new GenerateJwt("meeting_id", config: new { customResolution = 2160 });
+var jwtResponse = await apiService.GenerateJwt<GenerateJwtResponse>(token, jwtObject);
+```
+
+In the meeting, Ultra HD is used only in one-to-one calls and Full HD for up to two videos at once; the quality steps down automatically on hot or slow devices, on cameras that cannot capture it and on slow connections. The mobile apps receive Full HD but never send it.
+
 ### API End Points Supported
 
 Important points:
