@@ -165,7 +165,6 @@ public class MHApiService
     public async Task<T> ScheduleMeeting<T>(string token, ScheduleMeeting scheduleMeetingObject)
     {
         object body = scheduleMeetingObject.Prepare();
-        Console.WriteLine($"ScheduleMeeting body value: {body}");
         return await PostFetch<T>(token, "schedule_meeting", body);
     }
 

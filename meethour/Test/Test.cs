@@ -35,7 +35,7 @@ class Program
         // Create an AddContactType object with the contact details you want to add
         var addContactObject = new AddContact("FIRST_NAME", "EMAIL", "LAST_NAME", "PHONE", "COUNTRY_CODE",  null, true);
         var addContactresponse = await apiService.AddContact<AddContacResponse>(token, addContactObject);
-        if (addContactresponse.success == "true")
+        if (addContactresponse.success)
             Console.WriteLine($"AddContact Success Response value: data: {addContactresponse.data}");
         else
             Console.WriteLine($"AddContact Error Response Code:{addContactresponse.code} and Message: {addContactresponse.message}");
