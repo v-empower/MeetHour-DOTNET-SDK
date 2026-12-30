@@ -41,6 +41,13 @@ public class ScheduleMeeting
     public int? ShareAudio { get; set; }
     /// <summary>Share video: 1 on, 0 off. Left out when null (schedule: on; edit: unchanged).</summary>
     public int? ShareVideo { get; set; }
+    /// <summary>
+    /// Optional. Video quality for this meeting: "auto", "1080" (Full HD), "2160" (Ultra HD / 4K), or "" for the
+    /// account's Config Settings. Null (default) is not sent. 1080 / 2160 need the meeting owner's plan
+    /// (Developer, Webinar, Enterprise, Enterprise Self Host) or exclusive access, otherwise the API answers code
+    /// 1151; an unknown value answers 1152.
+    /// </summary>
+    public string? VideoQuality { get; set; }
 
     public ScheduleMeeting(string meetingName,string passcode,string timezone,string meetingDate,string meetingTime,string meetingMeridiem,int sendCalendarInvite,bool isShowPortal, string defaultRecordingStorage, string? agenda = null, object? attend = null, int? durationHr = null,int? durationMin = null, int? enablePreRegistration = null, string? endBy = null, string? endDateTime = null, int? endTimes = null, object? groups = null, object? hostUsers = null, string? isRecurring = null, string? meetingAgenda = null, string? meetingTopic = null, string? monthlyBy = null, string? monthlyByDay = null, string? monthlyByWeekday = null, string? monthlyByWeekdayIndex = null, object? options = null, string? recurringType = null, int? repeatInterval = null, int? weeklyWeekDays = null)
     {
@@ -109,6 +116,6 @@ public class ScheduleMeeting
             recurring_type = RecurringType,
             repeat_interval = RepeatInterval,
             weeklyWeekDays = WeeklyWeekDaysList != null ? (object)WeeklyWeekDaysList : WeeklyWeekDays
-        }, ("presentation_mode", PresentationMode), ("share_audio", ShareAudio), ("share_video", ShareVideo));
+        }, ("presentation_mode", PresentationMode), ("share_audio", ShareAudio), ("share_video", ShareVideo), ("video_quality", VideoQuality));
     }
 }
