@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Checks that the SDK works with reflection-based JSON serialization disabled, as in Native AOT,
+    trimmed apps and .NET file-based apps (dotnet run app.cs). No network: requests go to an in-process handler.
+
+      dotnet run -c Release -f net10.0                      (JIT, reflection-based serialization off)
+      dotnet publish -c Release -f net10.0 -o out && out/AotSmoke   (Native AOT)
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <PublishAot>true</PublishAot>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <JsonSerializerIsReflectionEnabledByDefault>false</JsonSerializerIsReflectionEnabledByDefault>
+    <!-- Any trimming or AOT warning (IL2xxx / IL3xxx) fails the build and the publish. -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <TrimmerSingleWarn>false</TrimmerSingleWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\meethour\meethour.csproj" />
+  </ItemGroup>
+
+</Project>

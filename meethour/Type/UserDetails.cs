@@ -18,13 +18,13 @@ public class UserDetails
     }
     public object Prepare()
     {
-        return new
+        return LegacyBody.WithOptional(new
         {
             success = Success,
             code = Code,
             message = Message,
             data = Data
-        };
+        });
     }
 
 }

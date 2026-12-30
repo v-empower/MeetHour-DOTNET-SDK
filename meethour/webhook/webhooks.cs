@@ -7,6 +7,7 @@ using System.Text.Json;
 
 namespace meethour.webhook 
 {
+    /// <summary>Kept for existing integrations. New code can use <see cref="global::MeetHour.MeetHourWebhooks"/>.</summary>
     public class WebhookHandler
     {
         private readonly string secret;
@@ -19,13 +20,13 @@ namespace meethour.webhook
         public Dictionary<string, object> HandleRequest(string requestBody, Dictionary<string, string> headers)
         {
             var payload = requestBody;
-            var signature = GetSignatureHeader(headers);
+            var signature = FindSignature(headers);
 
             if (signature != null && ValidateSignature(payload, signature))
             {
                 try
                 {
-                    var data = JsonSerializer.Deserialize<Dictionary<string, object>>(payload);
+                    var data = JsonSerializer.Deserialize(payload, global::MeetHour.MeetHourJsonContext.Default.DictionaryStringObject);
                     return ProcessEvent(data, payload);
                 }
                 catch (JsonException)
@@ -39,25 +40,19 @@ namespace meethour.webhook
             }
         }
 
-        /// <summary>
-        /// Meet Hour sends the HMAC-SHA256 signature of the raw body in the X-Signature header.
-        /// Header names are matched case-insensitively. HTTP_X_SIGNATURE (the CGI / server-variable
-        /// form) is accepted too.
-        /// </summary>
-        private static string? GetSignatureHeader(Dictionary<string, string> headers)
+        // Meet Hour sends the signature in "X-Signature". Older integrations passed it as
+        // "HTTP_MEETHOUR_SIGNATURE" or a CGI-style "HTTP_X_SIGNATURE", so those still work.
+        private static readonly string[] SignatureHeaderNames = { "X-Signature", "HTTP_X_SIGNATURE", "HTTP_MEETHOUR_SIGNATURE" };
+
+        private static string? FindSignature(Dictionary<string, string> headers)
         {
-            if (headers == null)
+            if (headers == null) return null;
+            foreach (var name in SignatureHeaderNames)
             {
-                return null;
-            }
-            foreach (var name in new[] { "X-Signature", "HTTP_X_SIGNATURE" })
-            {
-                foreach (var header in headers)
+                foreach (var kv in headers)
                 {
-                    if (string.Equals(header.Key, name, StringComparison.OrdinalIgnoreCase))
-                    {
-                        return header.Value;
-                    }
+                    if (string.Equals(kv.Key, name, StringComparison.OrdinalIgnoreCase))
+                        return kv.Value;
                 }
             }
             return null;
@@ -65,12 +60,7 @@ namespace meethour.webhook
 
         private bool ValidateSignature(string payload, string signature)
         {
-            using (var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(secret)))
-            {
-                var hash = hmac.ComputeHash(Encoding.UTF8.GetBytes(payload));
-                var expectedSignature = BitConverter.ToString(hash).Replace("-", "").ToLower();
-                return string.Equals(expectedSignature, signature, StringComparison.OrdinalIgnoreCase);
-            }
+            return !string.IsNullOrEmpty(secret) && global::MeetHour.MeetHourWebhooks.VerifySignature(payload, signature, secret);
         }
 
         private Dictionary<string, object> ProcessEvent(Dictionary<string, object> data, string payload)
@@ -79,14 +69,8 @@ namespace meethour.webhook
             string? eventType = null;
             if (data.TryGetValue("event_type", out var eventTypeObj))
             {
-                if (eventTypeObj is string text)
-                {
-                    eventType = text;
-                }
-                else if (eventTypeObj is JsonElement element && element.ValueKind == JsonValueKind.String)
-                {
-                    eventType = element.GetString();
-                }
+                if (eventTypeObj is string s) eventType = s;
+                else if (eventTypeObj is JsonElement el && el.ValueKind == JsonValueKind.String) eventType = el.GetString();
             }
             if (!string.IsNullOrEmpty(eventType))
             {

@@ -9,9 +9,9 @@ public class ViewMeeting
     }
     public object Prepare()
     {
-        return new
+        return LegacyBody.WithOptional(new
         {
             meeting_id = MeetingId
-        };
+        });
     }
 }

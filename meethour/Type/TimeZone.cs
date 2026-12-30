@@ -12,11 +12,11 @@ public class TimeZone
 	}
     public object Prepare()
     {
-        return new
+        return LegacyBody.WithOptional(new
         {
             success = Success,
             message = Message,
             timezones = TimeZoneName
-        };
+        });
     }
 }

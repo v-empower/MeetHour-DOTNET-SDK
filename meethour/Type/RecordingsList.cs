@@ -18,13 +18,13 @@ public class RecordingsList
     }
     public object Prepare()
     {
-        return new
+        return LegacyBody.WithOptional(new
         {
             filter_by = FilterBy,
             limit = Limit,
             page = Page,
             meeting_id = MeetingId
-        };
+        });
     }
 
 

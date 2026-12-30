@@ -12,11 +12,11 @@ public class Contact
         }
         public object Prepare()
         {
-            return new
+            return LegacyBody.WithOptional(new
             {
                 exclude_hosts = exclude_hosts,
                 limit = limit,
                 page = page
-            };
+            });
         }
     }

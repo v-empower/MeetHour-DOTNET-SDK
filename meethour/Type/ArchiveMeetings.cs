@@ -24,7 +24,7 @@ public class ArchiveMeetings
 
     public object Prepare()
     {
-        var body = new Dictionary<string, object>();
+        var body = new Dictionary<string, object?>();
         if (!string.IsNullOrEmpty(MeetingId))
         {
             body["meeting_id"] = MeetingId;

@@ -31,6 +31,17 @@ public class ScheduleMeeting
     public int? RepeatInterval { get; set; }
     public int? WeeklyWeekDays { get; set; }
     /// <summary>
+    /// Days for weekly recurrence, 1 = Sunday through 7 = Saturday, e.g. <c>new[] { 2, 4 }</c> for Monday and Wednesday.
+    /// The API expects an array; when this is set it is sent as <c>weeklyWeekDays</c> instead of <see cref="WeeklyWeekDays"/>.
+    /// </summary>
+    public int[]? WeeklyWeekDaysList { get; set; }
+    /// <summary>Presentation mode: 1 on, 0 off. Left out when null (schedule: on; edit: unchanged). Needs a server with presentation mode support; older servers ignore it.</summary>
+    public int? PresentationMode { get; set; }
+    /// <summary>Share audio: 1 on, 0 off. Left out when null (schedule: on; edit: unchanged).</summary>
+    public int? ShareAudio { get; set; }
+    /// <summary>Share video: 1 on, 0 off. Left out when null (schedule: on; edit: unchanged).</summary>
+    public int? ShareVideo { get; set; }
+    /// <summary>
     /// Optional. Video quality for this meeting: "auto", "1080" (Full HD), "2160" (Ultra HD / 4K), or "" for the
     /// account's Config Settings. Null (default) is not sent. 1080 / 2160 need the meeting owner's plan
     /// (Developer, Webinar, Enterprise, Enterprise Self Host) or exclusive access, otherwise the API answers code
@@ -73,7 +84,7 @@ public class ScheduleMeeting
     }
     public object Prepare()
     {
-        return WithVideoQuality(new
+        return LegacyBody.WithOptional(new
         {
             meeting_name = MeetingName,
             passcode = Passcode,
@@ -104,19 +115,7 @@ public class ScheduleMeeting
             options = Options,
             recurring_type = RecurringType,
             repeat_interval = RepeatInterval,
-            weeklyWeekDays = WeeklyWeekDays
-        });
-    }
-
-    // Adds video_quality only when it is set, so an unset value never clears the meeting's saved choice.
-    private object WithVideoQuality(object body)
-    {
-        if (VideoQuality == null)
-        {
-            return body;
-        }
-        var fields = body.GetType().GetProperties().ToDictionary(p => p.Name, p => p.GetValue(body));
-        fields["video_quality"] = VideoQuality;
-        return fields;
+            weeklyWeekDays = WeeklyWeekDaysList != null ? (object)WeeklyWeekDaysList : WeeklyWeekDays
+        }, ("presentation_mode", PresentationMode), ("share_audio", ShareAudio), ("share_video", ShareVideo), ("video_quality", VideoQuality));
     }
 }
