@@ -1,6 +1,6 @@
 # MeetHour-DOTNET-SDK
 
-![Meet Hour](https://raw.githubusercontent.com/v-empower/MeetHour-Python-SDK/master/logo.png)
+![Meet Hour](https://raw.githubusercontent.com/v-empower/MeetHour-DOTNET-SDK/master/logo.png)
 
 [Meet Hour - 100% free video conference solution](https://meethour.io)
 Meet Hour is 100% free video conference solution with End to End Encrypted and many other features such as lobby mode, Donor box & Click&Pledge Connect for fundraising, Video call recording, Youtube Live Stream etc.
@@ -22,6 +22,11 @@ Meet Hour is 100% free video conference solution with End to End Encrypted and m
     2. Android - https://bit.ly/2U239ll
     3. iOS - https://apple.co/3k8Rpbn
 
+![Meet Hour ASP.NET Core example on this SDK](https://raw.githubusercontent.com/v-empower/MeetHour-DOTNET-SDK/master/screenshot.png)
+
+The [ASP.NET Core example](https://github.com/v-empower/MeetHour-Web-MobileSDKs/tree/master/Web/Dotnet/Asp/MeethourExample-Asp)
+built on this SDK, run against sample data.
+
 ## Install (latest version - 1.1.0)
 
 ```bash
@@ -29,6 +34,17 @@ dotnet add package meethour --version 1.1.0
 ```
 
 NuGet: https://www.nuget.org/packages/meethour/
+
+Until 1.1.0 is on nuget.org, build the package from the master branch into a local folder and add that folder as a
+package source:
+
+```bash
+git clone -b master https://github.com/v-empower/MeetHour-DOTNET-SDK.git
+dotnet pack MeetHour-DOTNET-SDK/meethour/meethour.csproj -c Release -o local-packages
+dotnet nuget add source "$PWD/local-packages" --name meethour-local
+```
+
+A plain `dotnet pack` needs the .NET 11 SDK; with only the .NET 10 SDK add `-p:TargetFrameworks=net10.0`.
 
 | Target | Used by |
 |---|---|
@@ -40,7 +56,7 @@ CI runs the tests on .NET 11 and .NET 10 (Linux, Windows, macOS) and on .NET Fra
 
 API documentation: https://docs.v-empower.com/docs/MeetHour-API/
 
-Example app (ASP.NET): https://github.com/v-empower/MeetHour-Web-MobileSDKs/tree/master/Web/Dotnet/Asp
+Example app (ASP.NET Core): https://github.com/v-empower/MeetHour-Web-MobileSDKs/tree/master/Web/Dotnet/Asp/MeethourExample-Asp
 
 ## Quick start
 
