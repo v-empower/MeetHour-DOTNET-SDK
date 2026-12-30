@@ -30,7 +30,7 @@ public class EditContact
             email = Email,
             firstname = FirstName,
             lastname = LastName,
-            isshowportal = IsShowPortal,
+            is_show_portal = IsShowPortal,
             phone = Phone,
             image = Image
         };

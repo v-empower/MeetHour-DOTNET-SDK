@@ -19,7 +19,7 @@ namespace meethour.webhook
         public Dictionary<string, object> HandleRequest(string requestBody, Dictionary<string, string> headers)
         {
             var payload = requestBody;
-            headers.TryGetValue("HTTP_MEETHOUR_SIGNATURE", out var signature);
+            var signature = GetSignatureHeader(headers);
 
             if (signature != null && ValidateSignature(payload, signature))
             {
@@ -39,6 +39,30 @@ namespace meethour.webhook
             }
         }
 
+        /// <summary>
+        /// Meet Hour sends the HMAC-SHA256 signature of the raw body in the X-Signature header.
+        /// Header names are matched case-insensitively. HTTP_X_SIGNATURE (the CGI / server-variable
+        /// form) is accepted too.
+        /// </summary>
+        private static string? GetSignatureHeader(Dictionary<string, string> headers)
+        {
+            if (headers == null)
+            {
+                return null;
+            }
+            foreach (var name in new[] { "X-Signature", "HTTP_X_SIGNATURE" })
+            {
+                foreach (var header in headers)
+                {
+                    if (string.Equals(header.Key, name, StringComparison.OrdinalIgnoreCase))
+                    {
+                        return header.Value;
+                    }
+                }
+            }
+            return null;
+        }
+
         private bool ValidateSignature(string payload, string signature)
         {
             using (var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(secret)))
@@ -51,7 +75,20 @@ namespace meethour.webhook
 
         private Dictionary<string, object> ProcessEvent(Dictionary<string, object> data, string payload)
         {
-            if (data.TryGetValue("event_type", out var eventTypeObj) && eventTypeObj is string eventType)
+            // System.Text.Json gives JsonElement values for Dictionary<string, object>, not strings.
+            string? eventType = null;
+            if (data.TryGetValue("event_type", out var eventTypeObj))
+            {
+                if (eventTypeObj is string text)
+                {
+                    eventType = text;
+                }
+                else if (eventTypeObj is JsonElement element && element.ValueKind == JsonValueKind.String)
+                {
+                    eventType = element.GetString();
+                }
+            }
+            if (!string.IsNullOrEmpty(eventType))
             {
                 return eventType switch
                 {
